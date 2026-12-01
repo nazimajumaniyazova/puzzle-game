@@ -23,12 +23,26 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test:coverage
-      - run: pnpm build
+      - id: install
+        run: pnpm install --frozen-lockfile
+      # Each check runs even if an earlier one failed, so one CI run reports every problem.
+      # The install outcome still gates them: without dependencies every step would fail noisily.
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm format:check
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:eslint
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:css
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:spell
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:knip
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm typecheck
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test:coverage
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm build
 
   e2e:
     name: E2E (${{ matrix.project }})
