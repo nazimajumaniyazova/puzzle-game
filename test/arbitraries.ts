@@ -3,7 +3,7 @@ import { fc } from '@fast-check/vitest';
 import type { Direction, PuzzleState } from '../src/core/types';
 
 /** Board dimensions the core supports: 2..8 rows and columns, not necessarily square. */
-export const boardSize = fc.record({
+const boardSize = fc.record({
   rows: fc.integer({ min: 2, max: 8 }),
   cols: fc.integer({ min: 2, max: 8 }),
 });
