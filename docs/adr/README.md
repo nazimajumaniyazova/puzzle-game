@@ -17,3 +17,4 @@ rewritten.
 | ADR                                    | Title                             | Status   |
 | -------------------------------------- | --------------------------------- | -------- |
 | [0001](0001-architecture-and-state.md) | Architecture and state management | Proposed |
+| [0002](0002-board-generation.md)       | Board generation                  | Proposed |
