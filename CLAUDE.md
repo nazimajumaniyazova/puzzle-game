@@ -90,5 +90,4 @@ Propose any of these through an ADR instead of adding them.
 ## Where things live
 
 - Decisions: `docs/adr/NNNN-title.md` (index in `docs/adr/README.md`).
-- Learning log: `docs/learning-log.md` — record the owner's answers, not your own.
 - Third-party assets and licenses: `ASSETS.md`.
