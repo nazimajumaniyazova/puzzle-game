@@ -3,8 +3,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
-    // Removed once the first core test lands in stage 2.
-    passWithNoTests: true,
     setupFiles: ['./test/setup.ts'],
     coverage: {
       provider: 'v8',

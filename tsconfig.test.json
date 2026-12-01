@@ -1,5 +1,7 @@
 {
   // Tests, e2e and tool configs run in Node (and Playwright's browser context).
+  // Tests import source files, so the project includes all of src: a composite project must list
+  // every file it compiles. The pure layers are still checked without DOM by tsconfig.core.json.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
@@ -7,5 +9,5 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
-  "include": ["src/**/*.test.ts", "src/**/*.bench.ts", "test", "e2e", "*.config.ts"]
+  "include": ["src", "test", "e2e", "*.config.ts"]
 }
