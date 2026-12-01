@@ -22,5 +22,8 @@ export default defineConfig({
     command: `pnpm build && pnpm preview --port ${String(port)} --strictPort`,
     url: `http://localhost:${String(port)}/puzzle-game/`,
     reuseExistingServer: !isCI,
+    // tsc prints compile errors to stdout, which Playwright drops by default; without this a
+    // broken build only shows "webServer was not able to start".
+    stdout: 'pipe',
   },
 });
