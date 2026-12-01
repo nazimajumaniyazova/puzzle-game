@@ -1,6 +1,6 @@
 # 0001. Architecture and state management
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 - Issue: #10
 
@@ -56,10 +56,18 @@ supersede this one; the core and the store do not change in that case.
 
 ## Decision
 
-Filled in after the owner's choice.
+Option A, chosen by the owner on 2026-12-01, following the recommendation.
 
 ## Consequences
 
-To be written after the decision. With A: `src/app/store.ts` and `src/ui/render.ts`; React and
-Preact stay in "Deliberately not doing"; tests for `render` run in a DOM environment (happy-dom
-or jsdom, chosen in stage 3).
+- Easier: no runtime dependency; the UI gets full control over DOM order, layout reads and
+  writes, focus and animations, which ADR-0003 relies on. The store and `render` are plain
+  functions and are tested directly.
+- Harder: updating only the changed nodes and cleaning up listeners is our own code. Review has
+  to keep `src/ui` small and consistent.
+- `src/app/store.ts` (`getState`, `dispatch`, `subscribe`) and `src/ui/render.ts`
+  (`render(prev, next)`) are built in stage 3. The test environment for `render` is chosen
+  there too.
+- React, Vue and Preact stay in "Deliberately not doing".
+- Revisit if the game grows past one screen; a new ADR would supersede this one, and the core and
+  the store would not change.
