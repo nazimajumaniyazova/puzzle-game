@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+public/legacy/
+coverage/
+playwright-report/
+test-results/
+reports/
+CHANGELOG.md
