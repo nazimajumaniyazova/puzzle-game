@@ -14,6 +14,6 @@ rewritten.
 
 ## Index
 
-| ADR | Title | Status |
-| --- | ----- | ------ |
-| —   | —     | —      |
+| ADR                                    | Title                             | Status   |
+| -------------------------------------- | --------------------------------- | -------- |
+| [0001](0001-architecture-and-state.md) | Architecture and state management | Proposed |
