@@ -86,6 +86,7 @@ Propose any of these through an ADR instead of adding them.
 | dependency-cruiser, Sherif, Changesets   | Compiler and ESLint check layers; one unpublished package |
 | i18n                                     | English UI, few strings                                   |
 | Zod or other validation libraries        | Tiny save schema: hand-written guard + fuzz tests         |
+| Mutation testing, Stryker (ADR-0005)     | Owner decision; exhaustive and property tests cover core  |
 
 ## Where things live
 
