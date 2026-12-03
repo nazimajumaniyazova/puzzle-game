@@ -1,6 +1,6 @@
 # 0005. Mutation testing
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Issue: #17
 
@@ -69,8 +69,13 @@ record.
 
 ## Decision
 
-Filled in after the owner's choice.
+None of the options with mutation testing. The owner decided on 2026-12-03 not to add mutation
+testing to the project, against the recommendation.
 
 ## Consequences
 
-To be written after the decision.
+- No Stryker dependencies, no `pnpm mutate` script and no mutation job in the nightly workflow.
+- The strength of the core tests rests on what is already there: the exhaustive proofs, the
+  property-based and model-based tests, and 100% line and branch coverage of `src/core`.
+- `CLAUDE.md` lists mutation testing under "Deliberately not doing"; bringing it back takes a new
+  ADR that supersedes this one.
