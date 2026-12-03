@@ -12,7 +12,7 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 const FORMAT = /^([2-8])x([2-8])\.([A-Za-z0-9_-]+)$/;
 
 /** Why a text is not a playable board, for a clear message to the player. */
-export type DecodeError =
+type DecodeError =
   /** Not `<rows>x<cols>.<tiles>` with sizes 2..8 and base64url characters. */
   | 'format'
   /** The tiles are not a permutation of 0..rows*cols-1. */
