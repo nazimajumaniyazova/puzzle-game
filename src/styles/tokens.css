@@ -1,11 +1,19 @@
 /*
  * Design tokens. The only file allowed to contain raw colors and spacing;
- * everything else uses var(--…). Themes are added in stage 3.
+ * everything else uses var(--…). Light, dark and system themes come in #24.
  */
 :root {
   --color-bg: #252525;
   --color-text: #199aae;
+  --color-board: #1a1a1a;
+  --color-tile: #199aae;
+  --color-tile-text: #102226;
+  --color-focus: #ffd166;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
+  --radius: 6px;
+  --focus-width: 3px;
+  --board-max: 32rem;
+  --font-family: system-ui, sans-serif;
 }
