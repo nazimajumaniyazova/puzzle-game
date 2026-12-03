@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.5.0...v1.6.0) (2026-12-03)
+
+
+### Features
+
+* **app:** add the store and a clock that pauses in hidden tabs ([#68](https://github.com/nazimajumaniyazova/puzzle-game/issues/68)) ([ab4b7d2](https://github.com/nazimajumaniyazova/puzzle-game/commit/ab4b7d26dd12fe7263194893f49ad61309de6edb)), closes [#20](https://github.com/nazimajumaniyazova/puzzle-game/issues/20)
+* **app:** save the game to localStorage after every change ([#69](https://github.com/nazimajumaniyazova/puzzle-game/issues/69)) ([15a3f60](https://github.com/nazimajumaniyazova/puzzle-game/commit/15a3f600b475687f43741eaacc6265e7ee2d5186)), closes [#20](https://github.com/nazimajumaniyazova/puzzle-game/issues/20)
+* **core:** save and restore games with a guard against bad data ([#65](https://github.com/nazimajumaniyazova/puzzle-game/issues/65)) ([73ae528](https://github.com/nazimajumaniyazova/puzzle-game/commit/73ae528757a9fddb878082c7baac0833b82e9c68)), closes [#16](https://github.com/nazimajumaniyazova/puzzle-game/issues/16)
+
+
+### Documentation
+
+* **repo:** add adr-0003 on rendering, animation and accessibility ([#67](https://github.com/nazimajumaniyazova/puzzle-game/issues/67)) ([8b4308b](https://github.com/nazimajumaniyazova/puzzle-game/commit/8b4308b0d75b4e4cf3408890334529d2c1e1b913)), closes [#19](https://github.com/nazimajumaniyazova/puzzle-game/issues/19)
+* **repo:** record the decision not to add mutation testing ([#64](https://github.com/nazimajumaniyazova/puzzle-game/issues/64)) ([37b5667](https://github.com/nazimajumaniyazova/puzzle-game/commit/37b56672651fd44f18441347606d5ac9d96eb10f)), closes [#17](https://github.com/nazimajumaniyazova/puzzle-game/issues/17)
+
 ## [1.5.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.4.0...v1.5.0) (2026-12-03)
 
 
