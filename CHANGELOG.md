@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* **core:** prove the 2022 solvability check on rectangular boards ([#53](https://github.com/nazimajumaniyazova/puzzle-game/issues/53)) ([aac026b](https://github.com/nazimajumaniyazova/puzzle-game/commit/aac026bbf92839ed5b443f5eab2fde7c10124909)), closes [#13](https://github.com/nazimajumaniyazova/puzzle-game/issues/13)
+
 ## [1.1.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.0.0...v1.1.0) (2026-12-03)
 
 
