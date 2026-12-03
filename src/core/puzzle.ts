@@ -95,6 +95,24 @@ export function movableTiles(state: PuzzleState): readonly Tile[] {
   );
 }
 
+/**
+ * Sum over all tiles of the rows plus columns between a tile and its goal cell; the blank does not
+ * count. A lower bound on the moves left, used to reject too easy boards and, in stage 4, as the
+ * solver's heuristic.
+ */
+export function manhattanDistance(state: PuzzleState): number {
+  const { cols } = state;
+  return state.tiles.reduce((sum, tile, cell) => {
+    if (tile === BLANK) return sum;
+    const goal = tile - 1;
+    return (
+      sum +
+      Math.abs(Math.floor(cell / cols) - Math.floor(goal / cols)) +
+      Math.abs((cell % cols) - (goal % cols))
+    );
+  }, 0);
+}
+
 /** True when tiles 1..n-1 are in order and the blank is in the last cell. */
 export function isSolved(state: PuzzleState): boolean {
   const count = state.tiles.length;

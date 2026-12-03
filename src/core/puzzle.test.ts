@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { anyBoard, direction } from '../../test/arbitraries';
 // Through the public API, so the tests cover what the rest of the app can use.
 import type { Direction, PuzzleState } from './index';
-import { createSolved, isSolved, isValid, movableTiles, move, slide } from './index';
+import {
+  createSolved,
+  isSolved,
+  isValid,
+  manhattanDistance,
+  movableTiles,
+  move,
+  slide,
+} from './index';
 
 const board = (rows: number, cols: number, tiles: readonly number[]): PuzzleState => ({
   rows,
@@ -81,6 +89,15 @@ describe('slide', () => {
   });
 });
 
+describe('manhattanDistance', () => {
+  it('sums how far each tile is from its goal cell, ignoring the blank', () => {
+    expect(manhattanDistance(createSolved(3))).toBe(0);
+    expect(manhattanDistance(board(3, 3, [1, 2, 3, 4, 5, 6, 7, 0, 8]))).toBe(1);
+    // Tile 1 is two rows and one column from its goal cell; tiles 3 and 4 are swapped (1 each).
+    expect(manhattanDistance(board(3, 2, [0, 2, 4, 3, 5, 1]))).toBe(5);
+  });
+});
+
 describe('movableTiles', () => {
   it('lists the tiles in the blank row and column in board order', () => {
     expect(movableTiles(createSolved(3))).toEqual([3, 6, 7, 8]);
@@ -114,6 +131,15 @@ describe('isValid', () => {
 });
 
 describe('properties', () => {
+  test.prop([anyBoard, direction])(
+    'a slide changes the Manhattan distance by exactly one',
+    (state, dir) => {
+      const next = slide(state, dir);
+      fc.pre(next !== state);
+      expect(Math.abs(manhattanDistance(next) - manhattanDistance(state))).toBe(1);
+    },
+  );
+
   test.prop([anyBoard, direction])('a slide and its opposite cancel out', (state, dir) => {
     const once = slide(state, dir);
     fc.pre(once !== state);
