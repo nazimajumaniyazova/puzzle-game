@@ -1,6 +1,8 @@
 /**
  * Public API of the core: pure game logic with no DOM, timers, global randomness or clock.
  */
+export type { GameAction, GameMode, GameState } from './game';
+export { createGame, elapsedMs, gameReducer } from './game';
 export {
   createSolved,
   isSolved,
