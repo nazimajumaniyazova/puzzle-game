@@ -5,8 +5,6 @@ import type { Direction, PuzzleState, Tile } from './types';
 /** Where the board came from: a random game, the daily puzzle or a shared link (stage 5). */
 export type GameMode = 'classic' | 'daily' | 'shared';
 
-export type GameStatus = 'ready' | 'playing' | 'paused' | 'solved';
-
 interface GameFields {
   readonly mode: GameMode;
   readonly start: PuzzleState;
