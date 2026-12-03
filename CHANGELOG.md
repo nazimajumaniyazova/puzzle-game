@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+
+### Features
+
+* **core:** generate only solvable boards from a seed ([#55](https://github.com/nazimajumaniyazova/puzzle-game/issues/55)) ([df0a756](https://github.com/nazimajumaniyazova/puzzle-game/commit/df0a756d6c3ce641ad8fce66d81eedb5e27b4930)), closes [#14](https://github.com/nazimajumaniyazova/puzzle-game/issues/14)
+
 ## [1.2.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.1.0...v1.2.0) (2026-12-03)
 
 
