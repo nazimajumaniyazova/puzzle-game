@@ -1,4 +1,7 @@
 {
+  // The browser layers. They import the core, and a composite project must list every file it
+  // compiles, so the core is included here too. Its purity is still checked without DOM types by
+  // tsconfig.core.json.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
@@ -6,6 +9,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client"]
   },
-  "include": ["src/ui", "src/app", "src/main.ts"],
+  "include": ["src/core", "src/ui", "src/app", "src/main.ts"],
   "exclude": ["src/**/*.test.ts", "src/**/*.bench.ts"]
 }
