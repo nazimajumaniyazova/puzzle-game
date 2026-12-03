@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.3.0...v1.4.0) (2026-12-03)
+
+
+### Features
+
+* **core:** add the game reducer with time passed in through actions ([#57](https://github.com/nazimajumaniyazova/puzzle-game/issues/57)) ([7c33545](https://github.com/nazimajumaniyazova/puzzle-game/commit/7c33545632895f6d3da5cfa541f56338da4e9398)), closes [#15](https://github.com/nazimajumaniyazova/puzzle-game/issues/15)
+
 ## [1.3.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 
