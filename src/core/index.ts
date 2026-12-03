@@ -16,6 +16,8 @@ export {
 } from './puzzle';
 export type { Rng } from './rng';
 export { createRng } from './rng';
+export type { LoadResult } from './save';
+export { fromSave, toSave } from './save';
 export { createShuffled } from './shuffle';
 export type { SolvabilityExplanation } from './solvability';
 export { countInversions, explainSolvability, isSolvable } from './solvability';
