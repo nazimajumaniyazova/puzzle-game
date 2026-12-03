@@ -1,0 +1,156 @@
+import { isSolved, isValid, move, slide } from './puzzle';
+import { isSolvable } from './solvability';
+import type { Direction, PuzzleState, Tile } from './types';
+
+/** Where the board came from: a random game, the daily puzzle or a shared link (stage 5). */
+export type GameMode = 'classic' | 'daily' | 'shared';
+
+export type GameStatus = 'ready' | 'playing' | 'paused' | 'solved';
+
+interface GameFields {
+  readonly mode: GameMode;
+  readonly start: PuzzleState;
+  readonly board: PuzzleState;
+  /** Boards before the current one, oldest first; undo pops from the end. */
+  readonly past: readonly PuzzleState[];
+  /** Boards undone, next first; a new move clears them. */
+  readonly future: readonly PuzzleState[];
+  /** Tiles moved, one per tile: a row shift of three tiles is three moves. Undo and redo count. */
+  readonly moves: number;
+  /** Play time before the current run of the clock; see `elapsedMs`. */
+  readonly accumulatedMs: number;
+  /** Hints used; stage 4. Part of the state now so saved games keep their shape. */
+  readonly hints: number;
+  /** True once a hint or the solver was used; such games do not count as records (stage 4). */
+  readonly assisted: boolean;
+}
+
+/**
+ * A game. The status is a tagged union: only a playing game has a running clock (`resumedAt`).
+ * Time never comes from the clock inside the core; every action brings its own `now`.
+ */
+export type GameState =
+  | (GameFields & { readonly status: 'ready' | 'paused' | 'solved' })
+  | (GameFields & { readonly status: 'playing'; readonly resumedAt: number });
+
+export type GameAction =
+  | {
+      readonly type: 'newGame';
+      readonly board: PuzzleState;
+      readonly mode: GameMode;
+      readonly now: number;
+    }
+  | { readonly type: 'move'; readonly tile: Tile; readonly now: number }
+  | { readonly type: 'slide'; readonly direction: Direction; readonly now: number }
+  | { readonly type: 'undo'; readonly now: number }
+  | { readonly type: 'redo'; readonly now: number }
+  | { readonly type: 'pause'; readonly now: number }
+  | { readonly type: 'resume'; readonly now: number };
+
+/** A new game in `ready` status: the clock starts with the first move. */
+export function createGame(board: PuzzleState, mode: GameMode): GameState {
+  return {
+    status: 'ready',
+    mode,
+    start: board,
+    board,
+    past: [],
+    future: [],
+    moves: 0,
+    accumulatedMs: 0,
+    hints: 0,
+    assisted: false,
+  };
+}
+
+/** Play time at `now`. Never negative, even if the system clock goes backwards. */
+export function elapsedMs(state: GameState, now: number): number {
+  return state.status === 'playing'
+    ? state.accumulatedMs + Math.max(0, now - state.resumedAt)
+    : state.accumulatedMs;
+}
+
+/** The shared fields without the status and clock, to build a state with another status. */
+const fieldsOf = (state: GameState): GameFields => ({
+  mode: state.mode,
+  start: state.start,
+  board: state.board,
+  past: state.past,
+  future: state.future,
+  moves: state.moves,
+  accumulatedMs: state.accumulatedMs,
+  hints: state.hints,
+  assisted: state.assisted,
+});
+
+/** Tiles that moved between two boards one action apart: the distance the blank traveled. */
+function tilesMoved(from: PuzzleState, to: PuzzleState): number {
+  const [a, b] = [from.tiles.indexOf(0), to.tiles.indexOf(0)];
+  const { cols } = from;
+  return Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) + Math.abs((a % cols) - (b % cols));
+}
+
+/**
+ * Puts `next` on the board with the given history. Starts the clock on the first move, and ends
+ * the game the moment the board is solved: there is no delayed check (old problem 4).
+ */
+function advance(
+  state: GameState,
+  next: PuzzleState,
+  history: Pick<GameFields, 'past' | 'future'>,
+  now: number,
+): GameState {
+  const fields: GameFields = {
+    ...fieldsOf(state),
+    ...history,
+    board: next,
+    moves: state.moves + tilesMoved(state.board, next),
+  };
+  if (isSolved(next)) return { ...fields, status: 'solved', accumulatedMs: elapsedMs(state, now) };
+  const resumedAt = state.status === 'playing' ? state.resumedAt : now;
+  return { ...fields, status: 'playing', resumedAt };
+}
+
+/** A move or slide: allowed before the first move and while playing. */
+function play(state: GameState, next: PuzzleState, now: number): GameState {
+  if (state.status === 'paused' || state.status === 'solved' || next === state.board) return state;
+  return advance(state, next, { past: [...state.past, state.board], future: [] }, now);
+}
+
+/**
+ * The only place game state changes. Actions that cannot apply (a move after the win, undo with
+ * nothing to undo, a malformed board) return the same object, so the store can skip a render.
+ */
+export function gameReducer(state: GameState, action: GameAction): GameState {
+  switch (action.type) {
+    case 'newGame': {
+      // Boards from links and saves reach here too; a bad one must not replace a game.
+      const { board } = action;
+      const playable = isValid(board) && isSolvable(board) && !isSolved(board);
+      return playable ? createGame(board, action.mode) : state;
+    }
+    case 'move':
+      return play(state, move(state.board, action.tile), action.now);
+    case 'slide':
+      return play(state, slide(state.board, action.direction), action.now);
+    case 'undo': {
+      const previous = state.past.at(-1);
+      if (state.status !== 'playing' || previous === undefined) return state;
+      const history = { past: state.past.slice(0, -1), future: [state.board, ...state.future] };
+      return advance(state, previous, history, action.now);
+    }
+    case 'redo': {
+      const [next, ...rest] = state.future;
+      if (state.status !== 'playing' || next === undefined) return state;
+      return advance(state, next, { past: [...state.past, state.board], future: rest }, action.now);
+    }
+    case 'pause':
+      return state.status === 'playing'
+        ? { ...fieldsOf(state), status: 'paused', accumulatedMs: elapsedMs(state, action.now) }
+        : state;
+    case 'resume':
+      return state.status === 'paused'
+        ? { ...fieldsOf(state), status: 'playing', resumedAt: action.now }
+        : state;
+  }
+}
