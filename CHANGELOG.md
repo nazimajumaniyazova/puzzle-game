@@ -1,0 +1,15 @@
+# Changelog
+
+## [1.1.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+
+### Features
+
+* **core:** add the puzzle model with move, slide and validation ([#47](https://github.com/nazimajumaniyazova/puzzle-game/issues/47)) ([40f779c](https://github.com/nazimajumaniyazova/puzzle-game/commit/40f779ca30e81a7dd6d8180ce09a1c0a96020f14)), closes [#12](https://github.com/nazimajumaniyazova/puzzle-game/issues/12)
+
+
+### Documentation
+
+* **repo:** accept adr-0001 and adr-0002 ([#46](https://github.com/nazimajumaniyazova/puzzle-game/issues/46)) ([67ecb3e](https://github.com/nazimajumaniyazova/puzzle-game/commit/67ecb3e8d933bfc97865a0d13d51c5e9eab6dba8)), closes [#10](https://github.com/nazimajumaniyazova/puzzle-game/issues/10) [#11](https://github.com/nazimajumaniyazova/puzzle-game/issues/11)
+* **repo:** propose adr-0001 on architecture and state ([#43](https://github.com/nazimajumaniyazova/puzzle-game/issues/43)) ([c150051](https://github.com/nazimajumaniyazova/puzzle-game/commit/c1500513f1ddce3e3145d38e7997f553ab6794b6)), closes [#10](https://github.com/nazimajumaniyazova/puzzle-game/issues/10)
+* **repo:** propose adr-0002 on board generation ([#44](https://github.com/nazimajumaniyazova/puzzle-game/issues/44)) ([63b89c5](https://github.com/nazimajumaniyazova/puzzle-game/commit/63b89c5f52f299fb724b2a2b14b95c31175b8653)), closes [#11](https://github.com/nazimajumaniyazova/puzzle-game/issues/11)
