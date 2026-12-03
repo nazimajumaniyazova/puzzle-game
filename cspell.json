@@ -13,5 +13,6 @@
     "pnpm-lock.yaml",
     "public/legacy",
     "CHANGELOG.md"
-  ]
+  ],
+  "ignoreRegExpList": ["/\\b\\d+x\\d+\\.?[A-Za-z0-9_+-]*/g"]
 }
