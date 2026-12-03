@@ -1,6 +1,7 @@
 import { fc } from '@fast-check/vitest';
 
-import type { Direction, PuzzleState } from '../src/core/types';
+import type { Direction, PuzzleState } from '../src/core/index';
+import { createSolved, slide } from '../src/core/index';
 
 /** Board dimensions the core supports: 2..8 rows and columns, not necessarily square. */
 const boardSize = fc.record({
@@ -20,3 +21,13 @@ export const anyBoard: fc.Arbitrary<PuzzleState> = boardSize.chain(({ rows, cols
 });
 
 export const direction: fc.Arbitrary<Direction> = fc.constantFrom('up', 'down', 'left', 'right');
+
+/**
+ * A board reached by random moves from the solved one, so it is solvable by construction. Used to
+ * test the solvability rule on boards too large for the exhaustive tests.
+ */
+export const reachableBoard: fc.Arbitrary<PuzzleState> = boardSize.chain(({ rows, cols }) =>
+  fc
+    .array(direction, { maxLength: 300 })
+    .map((moves) => moves.reduce((state, dir) => slide(state, dir), createSolved(rows, cols))),
+);
