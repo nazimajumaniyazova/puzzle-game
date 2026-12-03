@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.4.0...v1.5.0) (2026-12-03)
+
+
+### Features
+
+* **core:** encode boards as short text for links and saves ([#60](https://github.com/nazimajumaniyazova/puzzle-game/issues/60)) ([40323ee](https://github.com/nazimajumaniyazova/puzzle-game/commit/40323eeeaa745c4f7d5d770408eaf0a9e11582bc)), closes [#16](https://github.com/nazimajumaniyazova/puzzle-game/issues/16)
+
+
+### Documentation
+
+* **repo:** add an architecture overview with mermaid diagrams ([#62](https://github.com/nazimajumaniyazova/puzzle-game/issues/62)) ([802640b](https://github.com/nazimajumaniyazova/puzzle-game/commit/802640bd73022f12d304764541ea05efc951a5ec)), closes [#18](https://github.com/nazimajumaniyazova/puzzle-game/issues/18)
+* **repo:** propose adr-0005 on mutation testing ([#61](https://github.com/nazimajumaniyazova/puzzle-game/issues/61)) ([ff9be44](https://github.com/nazimajumaniyazova/puzzle-game/commit/ff9be44c848862bf489de62022c95743f90dc565)), closes [#17](https://github.com/nazimajumaniyazova/puzzle-game/issues/17)
+
 ## [1.4.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.3.0...v1.4.0) (2026-12-03)
 
 
