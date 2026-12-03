@@ -1,6 +1,6 @@
 # 0002. Board generation
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 - Issue: #11
 
@@ -72,9 +72,16 @@ permutations onto each solvable board.
 
 ## Decision
 
-Filled in after the owner's choice.
+Option A, chosen by the owner on 2026-12-01, following the recommendation.
 
 ## Consequences
 
-To be written after the decision. With A: `src/core/shuffle.ts` with Fisher–Yates over a seeded
-`Rng` (`src/core/rng.ts`), the parity fix, and a `minManhattan` setting per board size.
+- `src/core/rng.ts`: a seeded PRNG without dependencies. `src/core/shuffle.ts`:
+  Fisher–Yates over that `Rng`, then the parity fix (swap tiles 1 and 2), then rejection of the
+  solved board and of boards below a `minManhattan` threshold per size.
+- Tests: property tests (valid, solvable, not solved, deterministic for a seed, the blank reaches
+  every cell) and a full search up to 3×3 showing that the fix maps exactly two permutations onto
+  each solvable board.
+- The board for a given seed depends on this exact algorithm. Changing it later changes every
+  seeded board, such as the daily puzzle in stage 5, so such a change needs a new ADR. Shared
+  links are not affected, because they encode the board itself.

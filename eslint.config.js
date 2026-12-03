@@ -103,7 +103,15 @@ export default defineConfig([
     },
   },
 
-  { files: ['**/*.test.ts'], ...vitest.configs.recommended },
+  {
+    files: ['**/*.test.ts'],
+    ...vitest.configs.recommended,
+    rules: {
+      ...vitest.configs.recommended.rules,
+      // Property tests from @fast-check/vitest: test.prop([...])('name', fn).
+      'vitest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['test.prop'] }],
+    },
+  },
   {
     // Plain JS tool configs cannot carry type annotations.
     files: ['**/*.js'],

@@ -1,5 +1,5 @@
 /**
- * Public API of the core: pure game logic with no DOM, timers, global
- * randomness or clock. Implemented in stage 2, test first.
+ * Public API of the core: pure game logic with no DOM, timers, global randomness or clock.
  */
-export {};
+export { createSolved, isSolved, isValid, movableTiles, move, slide } from './puzzle';
+export type { Direction, PuzzleState, Tile } from './types';

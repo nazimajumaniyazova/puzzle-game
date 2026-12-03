@@ -74,18 +74,18 @@ types) and ESLint enforces the arrows (`import-x/no-restricted-paths`).
 
 Propose any of these through an ADR instead of adding them.
 
-| Not doing                                   | Why                                                       |
-| ------------------------------------------- | --------------------------------------------------------- |
-| Monorepo, Turborepo, pnpm catalogs          | One package, one build                                    |
-| React, Vue, Preact (final call in ADR-0001) | One screen; pure core + render function is simpler        |
-| State libraries (Redux, Zustand, XState)    | A reducer and a ~40-line store cover it                   |
-| Design-system package, Storybook            | A dozen elements; tokens are CSS variables in one file    |
-| Backend, online leaderboards, auth          | Records are local; the daily puzzle needs no server       |
-| Analytics, Sentry                           | No audience or production errors to justify it            |
-| Lighthouse CI                               | GitHub Pages has no preview deploys; audit by hand        |
-| dependency-cruiser, Sherif, Changesets      | Compiler and ESLint check layers; one unpublished package |
-| i18n                                        | English UI, few strings                                   |
-| Zod or other validation libraries           | Tiny save schema: hand-written guard + fuzz tests         |
+| Not doing                                | Why                                                       |
+| ---------------------------------------- | --------------------------------------------------------- |
+| Monorepo, Turborepo, pnpm catalogs       | One package, one build                                    |
+| React, Vue, Preact (ADR-0001)            | One screen; pure core + render function is simpler        |
+| State libraries (Redux, Zustand, XState) | A reducer and a ~40-line store cover it                   |
+| Design-system package, Storybook         | A dozen elements; tokens are CSS variables in one file    |
+| Backend, online leaderboards, auth       | Records are local; the daily puzzle needs no server       |
+| Analytics, Sentry                        | No audience or production errors to justify it            |
+| Lighthouse CI                            | GitHub Pages has no preview deploys; audit by hand        |
+| dependency-cruiser, Sherif, Changesets   | Compiler and ESLint check layers; one unpublished package |
+| i18n                                     | English UI, few strings                                   |
+| Zod or other validation libraries        | Tiny save schema: hand-written guard + fuzz tests         |
 
 ## Where things live
 
