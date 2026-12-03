@@ -1,6 +1,6 @@
 # 0003. Rendering, animation and accessibility
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Issue: #19
 
@@ -86,8 +86,19 @@ moves are pure functions, and e2e tests check focus, Tab order and the timing of
 
 ## Decision
 
-Filled in after the owner's choice.
+Option A, chosen by the owner on 2026-12-03, following the recommendation.
 
 ## Consequences
 
-To be written after the decision.
+- `src/ui` renders the board as a CSS Grid of `<button>` tiles in board order. After a move it
+  moves only the DOM nodes whose cells changed and animates them with FLIP through the Web
+  Animations API.
+- FLIP offsets and the list of DOM moves are pure functions with unit tests; the DOM code that
+  uses them stays thin.
+- Focus is kept with `moveBefore()` where the browser supports it and restored by hand
+  elsewhere. E2E tests check that focus stays on the moved tile and that Tab follows the visual
+  order.
+- The win dialog waits for `animation.finished`; with reduced motion there is no animation and
+  it opens at once.
+- If fast input still looks wrong on a real device, a new ADR can revisit this; View Transitions
+  (option C) is the alternative to try.
