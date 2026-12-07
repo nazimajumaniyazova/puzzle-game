@@ -1,6 +1,6 @@
 # 0006. Where the move sound comes from
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Issue: #23
 
@@ -60,8 +60,16 @@ fallback through a new ADR. In every option the three 2022 files leave the repos
 
 ## Decision
 
-Filled in after the owner's choice.
+Option C, chosen by the owner on 2026-12-07, following the recommendation.
 
 ## Consequences
 
-Filled in after the owner's choice.
+- `src/ui` makes the click with an `OscillatorNode` and a `GainNode` envelope. The game ships
+  no sound file, and `ASSETS.md` has nothing to list for sound.
+- The `AudioContext` is created or resumed on the first move, which is a user gesture. Without
+  Web Audio the toggle reports that sound is unavailable and the game goes on silently.
+- The click plays only when the board changed, so a click on a tile that cannot move is silent
+  (regression test for known problem 9). The toggle's state is kept in `localStorage`.
+- The three 2022 files stay until #27 removes `public/legacy/`, which still uses them; then
+  `ASSETS.md` drops their row (known problem 12).
+- If the tone sounds poor on real devices, a new ADR can switch to a CC0 file (option B).
