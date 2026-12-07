@@ -1,25 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { FakeStorage } from '../../test/fake-storage';
 import { createGame, createSolved, gameReducer, slide, toSave } from '../core/index';
-import type { SaveStorage } from './autosave';
 import { restoreGame, SAVE_KEY, startAutosave } from './autosave';
+import type { SaveStorage } from './storage';
 import { createStore } from './store';
-
-/** In-memory storage; `broken` makes every call throw, like a full or blocked localStorage. */
-class FakeStorage implements SaveStorage {
-  readonly items = new Map<string, string>();
-  broken = false;
-
-  getItem(key: string): string | null {
-    if (this.broken) throw new Error('SecurityError');
-    return this.items.get(key) ?? null;
-  }
-
-  setItem(key: string, value: string): void {
-    if (this.broken) throw new Error('QuotaExceededError');
-    this.items.set(key, value);
-  }
-}
 
 const BOARD = slide(slide(createSolved(3), 'right'), 'right');
 

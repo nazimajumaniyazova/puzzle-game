@@ -1,9 +1,17 @@
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
+import { loadRecords, saveRecords } from './app/records';
 import { createStore } from './app/store';
-import type { GameState } from './core/index';
-import { createGame, createRng, createShuffled, decodePuzzle, gameReducer } from './core/index';
-import { bindInput, createBoardView, createHeader } from './ui/index';
+import type { GameState, Records } from './core/index';
+import {
+  createGame,
+  createRng,
+  createShuffled,
+  decodePuzzle,
+  gameReducer,
+  recordWin,
+} from './core/index';
+import { bindInput, createBoardView, createHeader, createWinDialog } from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -43,7 +51,36 @@ const header = createHeader({
   },
 });
 const board = createBoardView();
-app.append(header.element, board.element);
+const winDialog = createWinDialog({
+  playAgain() {
+    const size = store.getState().board.rows;
+    store.dispatch({ type: 'newGame', board: shuffled(size), mode: 'classic', now: now() });
+  },
+  closed() {
+    // The browser returns focus to where it was before the dialog, which is nowhere after a click
+    // in some browsers; the board is where the player goes on.
+    if (!board.element.contains(document.activeElement)) board.focus();
+  },
+});
+app.append(header.element, board.element, winDialog.element);
+
+const loadedRecords = loadRecords();
+let records: Records = loadedRecords.ok ? loadedRecords.records : {};
+
+/** Records the win at once, then opens the dialog when the board has finished moving. */
+const celebrate = (game: GameState, landed: Promise<void>): void => {
+  const result = recordWin(records, game);
+  if (result.counted) {
+    records = result.records;
+    if (!saveRecords(records)) header.showNotice('Best results cannot be saved in this browser.');
+  }
+  // The dialog waits for the last tile to land (ADR-0003); the 2022 game opened it seconds late.
+  // If a new game started meanwhile, the dialog is no longer about the board on screen.
+  void landed.then(() => {
+    if (store.getState() !== game) return;
+    winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result });
+  });
+};
 
 const show = (state: GameState): void => {
   header.render(state);
@@ -53,7 +90,9 @@ show(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
   show(next);
-  if (next.board !== prev.board) void board.render(next.board);
+  if (next.board === prev.board) return;
+  const landed = board.render(next.board);
+  if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);
 });
 
 startClock(store, (ms) => {
@@ -79,4 +118,6 @@ if (linked !== undefined && !linked.ok) {
   header.showNotice('This puzzle link is broken, so a new game has started.');
 } else if (linked === undefined && !restored.ok && restored.reason === 'corrupted') {
   header.showNotice('The saved game could not be read, so a new game has started.');
+} else if (!loadedRecords.ok && loadedRecords.reason === 'corrupted') {
+  header.showNotice('Your best results could not be read, so they start over.');
 }
