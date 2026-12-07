@@ -4,7 +4,7 @@ import type { GameState } from './game';
  * The best result on one board size. Time and moves are kept apart: each may come from a different
  * win.
  */
-export interface Best {
+interface Best {
   readonly timeMs: number;
   readonly moves: number;
 }

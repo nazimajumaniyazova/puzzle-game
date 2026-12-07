@@ -14,7 +14,7 @@ export {
   move,
   slide,
 } from './puzzle';
-export type { Best, Records, WinResult } from './records';
+export type { Records, WinResult } from './records';
 export { recordsFromSave, recordsToSave, recordWin } from './records';
 export type { Rng } from './rng';
 export { createRng } from './rng';
