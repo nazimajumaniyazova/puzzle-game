@@ -1,6 +1,7 @@
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
+import { loadSettings, saveSettings } from './app/settings';
 import { createStore } from './app/store';
 import type { GameState, Records } from './core/index';
 import {
@@ -11,7 +12,15 @@ import {
   gameReducer,
   recordWin,
 } from './core/index';
-import { bindInput, createBoardView, createHeader, createWinDialog } from './ui/index';
+import type { SoundState } from './ui/index';
+import {
+  bindInput,
+  createBoardView,
+  createHeader,
+  createSound,
+  createWinDialog,
+  isMove,
+} from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -35,6 +44,15 @@ const initialGame = (): GameState => {
 };
 const store = createStore(gameReducer, initialGame());
 
+const sound = createSound();
+let settings = loadSettings();
+// Set when the browser refuses to play, so the toggle stops offering sound.
+let soundFailed = false;
+const soundState = (): SoundState => {
+  if (sound === undefined || soundFailed) return 'unavailable';
+  return settings.sound ? 'on' : 'off';
+};
+
 const header = createHeader({
   newGame(size) {
     store.dispatch({ type: 'newGame', board: shuffled(size), mode: 'classic', now: now() });
@@ -49,7 +67,15 @@ const header = createHeader({
     const type = store.getState().status === 'paused' ? 'resume' : 'pause';
     store.dispatch({ type, now: now() });
   },
+  toggleSound() {
+    if (soundState() === 'unavailable') return;
+    settings = { ...settings, sound: !settings.sound };
+    // A failed save needs no notice of its own: autosave already says storage does not work.
+    saveSettings(settings);
+    header.showSound(soundState());
+  },
 });
+header.showSound(soundState());
 const board = createBoardView();
 const winDialog = createWinDialog({
   playAgain() {
@@ -90,6 +116,11 @@ show(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
   show(next);
+  if (soundState() === 'on' && isMove(prev, next) && sound?.click() === false) {
+    soundFailed = true;
+    header.showSound(soundState());
+    header.showNotice('Sound is not available in this browser.');
+  }
   if (next.board === prev.board) return;
   const landed = board.render(next.board);
   if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);
@@ -120,4 +151,6 @@ if (linked !== undefined && !linked.ok) {
   header.showNotice('The saved game could not be read, so a new game has started.');
 } else if (!loadedRecords.ok && loadedRecords.reason === 'corrupted') {
   header.showNotice('Your best results could not be read, so they start over.');
+} else if (sound === undefined) {
+  header.showNotice('Sound is not available in this browser.');
 }

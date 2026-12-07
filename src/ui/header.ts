@@ -9,7 +9,11 @@ export interface HeaderActions {
   undo(): void;
   redo(): void;
   togglePause(): void;
+  toggleSound(): void;
 }
+
+/** Sound is on, off, or impossible because the browser has no Web Audio. */
+export type SoundState = 'on' | 'off' | 'unavailable';
 
 export interface HeaderView {
   readonly element: HTMLElement;
@@ -17,6 +21,8 @@ export interface HeaderView {
   render(state: GameState): void;
   /** Shows the play time; the clock calls it once per second while the game runs. */
   showTime(ms: number): void;
+  /** Shows the sound toggle's state. */
+  showSound(state: SoundState): void;
   /** Shows a message in a polite live region, for example that progress cannot be saved. */
   showNotice(text: string): void;
 }
@@ -87,8 +93,13 @@ export function createHeader(actions: HeaderActions): HeaderView {
     actions.togglePause();
   });
 
+  // A toggle button: aria-pressed tells screen readers whether sound is on, the name stays the same.
+  const sound = button('Sound', () => {
+    actions.toggleSound();
+  });
+
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, undo, redo, pause);
+  controls.append(sizeLabel, newGame, undo, redo, pause, sound);
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
@@ -113,6 +124,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showTime(ms) {
       time.textContent = formatTime(ms);
+    },
+    showSound(state) {
+      sound.setAttribute('aria-pressed', String(state === 'on'));
+      setDisabled(sound, state === 'unavailable');
     },
     showNotice(text) {
       notice.textContent = text;
