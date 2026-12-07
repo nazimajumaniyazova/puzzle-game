@@ -73,9 +73,6 @@ export function createHeader(actions: HeaderActions): HeaderView {
     size.append(option);
   }
   sizeLabel.append(size);
-  size.addEventListener('change', () => {
-    actions.newGame(Number(size.value));
-  });
 
   const newGame = button('New game', () => {
     actions.newGame(Number(size.value));
@@ -98,12 +95,16 @@ export function createHeader(actions: HeaderActions): HeaderView {
 
   element.append(stats, controls, notice);
   time.textContent = formatTime(0);
+  let shownRows: number | undefined;
 
   return {
     element,
     render(state) {
       moves.textContent = String(state.moves);
-      size.value = String(state.board.rows);
+      // The select picks the size of the next new game; changing it does not end the current one,
+      // because arrow keys change a focused select at once. It follows the board when that changes.
+      if (state.board.rows !== shownRows) size.value = String(state.board.rows);
+      shownRows = state.board.rows;
       const playing = state.status === 'playing';
       setDisabled(undo, !playing || state.past.length === 0);
       setDisabled(redo, !playing || state.future.length === 0);

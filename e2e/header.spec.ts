@@ -16,9 +16,11 @@ test('starts with no time, no moves and nothing to undo', async ({ page }) => {
   }
 });
 
-test('changes the board size', async ({ page }) => {
+test('starts a new game of the chosen size', async ({ page }) => {
   await page.goto('./next.html');
   await page.getByLabel('Size').selectOption('3');
+  await expect(page.getByRole('group', { name: 'Board, 4 by 4' })).toBeVisible();
+  await page.getByRole('button', { name: 'New game' }).click();
   const board = page.getByRole('group', { name: 'Board, 3 by 3' });
   await expect(board.getByRole('button')).toHaveCount(8);
 });
@@ -26,6 +28,7 @@ test('changes the board size', async ({ page }) => {
 test('restores the game after a reload', async ({ page }) => {
   await page.goto('./next.html');
   await page.getByLabel('Size').selectOption('5');
+  await page.getByRole('button', { name: 'New game' }).click();
   const before = await order(page);
   await page.reload();
   await expect(page.getByRole('group', { name: 'Board, 5 by 5' })).toBeVisible();
