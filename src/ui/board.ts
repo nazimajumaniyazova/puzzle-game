@@ -13,6 +13,8 @@ export interface BoardView {
   readonly element: HTMLElement;
   /** Shows `board`, animating the tiles that changed cells. Resolves when every tile has landed. */
   render(board: PuzzleState): Promise<void>;
+  /** Focuses the first tile, for when focus was elsewhere (for example, in a closed dialog). */
+  focus(): void;
 }
 
 /**
@@ -110,5 +112,10 @@ export function createBoardView(): BoardView {
     );
   };
 
-  return { element, render };
+  const focus = (): void => {
+    const first = shown?.tiles.find((tile) => tile !== 0);
+    if (first !== undefined) nodeOf(first).focus();
+  };
+
+  return { element, render, focus };
 }

@@ -8,3 +8,4 @@ export { createHeader } from './header';
 export type { InputHandlers } from './input';
 export { bindInput } from './input';
 export type { Command } from './input-map';
+export { createWinDialog } from './win-dialog';

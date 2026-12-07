@@ -1,0 +1,112 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+// 3×3, one move from solved: ArrowLeft slides tile 8 into the blank.
+const NEAR_SOLVED = '3x3.BCDEFGHAI';
+const SAVE_KEY = 'puzzle-game:save:v1';
+const RECORDS_KEY = 'puzzle-game:records:v1';
+
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Solved!' });
+const result = (page: Page, n: number) => dialog(page).getByRole('definition').nth(n);
+
+/** Notes when the dialog opens and how many animations still run then. */
+const watchDialog = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('dialog[open]') === null) return;
+      const running = document.getAnimations().filter((a) => a.playState === 'running');
+      document.body.dataset['runningAtOpen'] = String(running.length);
+      document.body.dataset['openedAt'] = String(performance.now());
+    }).observe(document, { attributes: true, attributeFilter: ['open'], subtree: true });
+  });
+};
+
+/** Presses a key at once, in the page, and returns when it was pressed. */
+const press = (page: Page, key: string): Promise<number> =>
+  page.evaluate((name) => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    return performance.now();
+  }, key);
+
+// Old issue 4: the 2022 game opened its win message seconds after the last move.
+test('opens when the last tile lands, not before and not later', async ({ page }) => {
+  await watchDialog(page);
+  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  // Right after loading, Chrome starts animations only with its first frames; wait for them.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }),
+  );
+  const pressedAt = await press(page, 'ArrowLeft');
+  await expect(dialog(page)).toBeVisible();
+  const openedAt = Number(await page.locator('body').getAttribute('data-opened-at'));
+  // The move lasts 120 ms; the 2022 delay was seconds.
+  expect(openedAt - pressedAt).toBeLessThan(500);
+  await expect(page.locator('body')).toHaveAttribute('data-running-at-open', '0');
+});
+
+test('shows the result, and focus goes back to the board on close', async ({ page }) => {
+  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  await page.keyboard.press('ArrowLeft');
+  await expect(result(page, 0)).toHaveText('0:00');
+  await expect(result(page, 1)).toHaveText('1');
+  await expect(dialog(page)).toContainText('Games from a puzzle link or with hints');
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.locator('.board .tile').first()).toBeFocused();
+});
+
+test('Play again starts a new game of the same size', async ({ page }) => {
+  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByRole('group', { name: 'Board, 3 by 3' })).toBeVisible();
+  await expect(page.getByRole('definition').nth(1)).toHaveText('0');
+});
+
+test('compares a win with the best and keeps the better result', async ({ page }) => {
+  await page.addInitScript(
+    ({ saveKey, recordsKey, board }) => {
+      const save = {
+        version: 1,
+        mode: 'classic',
+        status: 'ready',
+        start: board,
+        board,
+        past: [],
+        future: [],
+        moves: 0,
+        accumulatedMs: 5000,
+        hints: 0,
+        assisted: false,
+      };
+      localStorage.setItem(saveKey, JSON.stringify(save));
+      const records = { version: 1, bests: { '3x3': { timeMs: 3000, moves: 4 } } };
+      localStorage.setItem(recordsKey, JSON.stringify(records));
+    },
+    { saveKey: SAVE_KEY, recordsKey: RECORDS_KEY, board: NEAR_SOLVED },
+  );
+  await page.goto('./next.html');
+  await page.keyboard.press('ArrowLeft');
+  await expect(result(page, 0)).toHaveText('0:05, best 0:03');
+  await expect(result(page, 1)).toHaveText('1, new best');
+  const stored = await page.evaluate((key) => localStorage.getItem(key), RECORDS_KEY);
+  expect(JSON.parse(stored ?? 'null')).toEqual({
+    version: 1,
+    bests: { '3x3': { timeMs: 3000, moves: 1 } },
+  });
+});
+
+test('starts the records over when they are corrupted, and says so', async ({ page }) => {
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, '{"version":');
+  }, RECORDS_KEY);
+  await page.goto('./next.html');
+  await expect(page.getByRole('status')).toHaveText(
+    'Your best results could not be read, so they start over.',
+  );
+});

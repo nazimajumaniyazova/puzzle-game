@@ -126,3 +126,45 @@ body {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-width);
 }
+
+/* The win screen: a native modal dialog over a dimmed page. */
+.dialog {
+  min-width: min(100vw - 2 * var(--space-3), 20rem);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-board);
+  color: var(--color-button-text);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog-title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.results dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.dialog-note {
+  margin: var(--space-3) 0 0;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

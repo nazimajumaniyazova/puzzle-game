@@ -11,6 +11,7 @@
   --color-focus: #ffd166;
   --color-button: #333;
   --color-button-text: #e6f4f6;
+  --color-backdrop: rgb(0 0 0 / 60%);
   --opacity-disabled: 0.5;
   --space-1: 4px;
   --space-2: 8px;
