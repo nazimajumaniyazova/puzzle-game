@@ -16,18 +16,89 @@ body {
   font-family: var(--font-family);
 }
 
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100vw - 2 * var(--space-3), var(--board-max));
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stats {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.stat-label,
+.stat-value {
+  margin: 0;
+}
+
+.stat-value {
+  font-weight: 700;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button,
+.select {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button[aria-disabled='true'] {
+  opacity: var(--opacity-disabled);
+  cursor: default;
+}
+
+.button:focus-visible,
+.select:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-width);
+}
+
+.notice {
+  margin: 0;
+}
+
 /* The grid places tiles by DOM order, so DOM order is screen order (ADR-0003). */
 .board {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: repeat(var(--rows), 1fr);
   gap: var(--space-1);
-  width: min(100vw - 2 * var(--space-3), var(--board-max));
+  width: 100%;
   aspect-ratio: var(--cols) / var(--rows);
   padding: var(--space-1);
   border-radius: var(--radius);
   background: var(--color-board);
   container-type: inline-size;
+}
+
+.board.is-paused {
+  opacity: var(--opacity-disabled);
 }
 
 .tile {
