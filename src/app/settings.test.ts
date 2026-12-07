@@ -6,12 +6,12 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings, SETTINGS_KEY } from './se
 describe('loadSettings and saveSettings', () => {
   it('load what was saved', () => {
     const storage = new FakeStorage();
-    expect(saveSettings({ sound: false }, storage)).toBe(true);
-    expect(loadSettings(storage)).toEqual({ sound: false });
+    expect(saveSettings({ sound: false, theme: 'dark' }, storage)).toBe(true);
+    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'dark' });
   });
 
-  it('start with sound on', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ sound: true });
+  it('start with sound on and the system theme', () => {
+    expect(DEFAULT_SETTINGS).toEqual({ sound: true, theme: 'system' });
     expect(loadSettings(new FakeStorage())).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -28,10 +28,13 @@ describe('loadSettings and saveSettings', () => {
   // Each field falls back on its own, so a setting added later does not reset the others.
   it('keep the valid fields and default the rest', () => {
     const storage = new FakeStorage();
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":"off"}');
-    expect(loadSettings(storage)).toEqual(DEFAULT_SETTINGS);
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false,"unknown":1}');
-    expect(loadSettings(storage)).toEqual({ sound: false });
+    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":"off","theme":"light"}');
+    expect(loadSettings(storage)).toEqual({ sound: true, theme: 'light' });
+    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false,"theme":"pink"}');
+    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'system' });
+    // Saved before themes existed.
+    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false}');
+    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'system' });
   });
 
   it('use the defaults when storage throws or is missing, without throwing', () => {
@@ -39,6 +42,6 @@ describe('loadSettings and saveSettings', () => {
     storage.broken = true;
     expect(loadSettings(storage)).toEqual(DEFAULT_SETTINGS);
     expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
-    expect(saveSettings({ sound: true }, storage)).toBe(false);
+    expect(saveSettings(DEFAULT_SETTINGS, storage)).toBe(false);
   });
 });

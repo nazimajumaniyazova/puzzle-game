@@ -14,6 +14,7 @@ import {
 } from './core/index';
 import type { SoundState } from './ui/index';
 import {
+  applyTheme,
   bindInput,
   createBoardView,
   createHeader,
@@ -46,6 +47,8 @@ const store = createStore(gameReducer, initialGame());
 
 const sound = createSound();
 let settings = loadSettings();
+// Before anything is drawn, so the page does not flash in the other theme.
+applyTheme(settings.theme);
 // Set when the browser refuses to play, so the toggle stops offering sound.
 let soundFailed = false;
 const soundState = (): SoundState => {
@@ -74,8 +77,14 @@ const header = createHeader({
     saveSettings(settings);
     header.showSound(soundState());
   },
+  setTheme(theme) {
+    settings = { ...settings, theme };
+    saveSettings(settings);
+    applyTheme(theme);
+  },
 });
 header.showSound(soundState());
+header.showTheme(settings.theme);
 const board = createBoardView();
 const winDialog = createWinDialog({
   playAgain() {

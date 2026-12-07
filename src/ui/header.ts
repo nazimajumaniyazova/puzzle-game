@@ -1,8 +1,16 @@
 import type { GameState } from '../core/index';
 import { formatTime } from './format';
+import type { Theme } from './theme';
+import { THEMES } from './theme';
 
 /** Board sizes offered in the menu; the 2022 game had the same range. */
 const SIZES = [3, 4, 5, 6, 7, 8] as const;
+
+const THEME_NAMES: Readonly<Record<Theme, string>> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
+};
 
 export interface HeaderActions {
   newGame(size: number): void;
@@ -10,6 +18,7 @@ export interface HeaderActions {
   redo(): void;
   togglePause(): void;
   toggleSound(): void;
+  setTheme(theme: Theme): void;
 }
 
 /** Sound is on, off, or impossible because the browser has no Web Audio. */
@@ -21,6 +30,8 @@ export interface HeaderView {
   render(state: GameState): void;
   /** Shows the play time; the clock calls it once per second while the game runs. */
   showTime(ms: number): void;
+  /** Shows the chosen theme in its menu. */
+  showTheme(theme: Theme): void;
   /** Shows the sound toggle's state. */
   showSound(state: SoundState): void;
   /** Shows a message in a polite live region, for example that progress cannot be saved. */
@@ -98,8 +109,22 @@ export function createHeader(actions: HeaderActions): HeaderView {
     actions.toggleSound();
   });
 
+  // Unlike Size, a theme applies at once: trying one with the arrow keys loses nothing.
+  const themeLabel = create('label', 'theme', 'Theme ');
+  const theme = create('select', 'select');
+  for (const name of THEMES) {
+    const option = create('option', '', THEME_NAMES[name]);
+    option.value = name;
+    theme.append(option);
+  }
+  theme.addEventListener('change', () => {
+    const chosen = THEMES.find((name) => name === theme.value);
+    if (chosen !== undefined) actions.setTheme(chosen);
+  });
+  themeLabel.append(theme);
+
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, undo, redo, pause, sound);
+  controls.append(sizeLabel, newGame, undo, redo, pause, sound, themeLabel);
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
@@ -124,6 +149,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showTime(ms) {
       time.textContent = formatTime(ms);
+    },
+    showTheme(name) {
+      theme.value = name;
     },
     showSound(state) {
       sound.setAttribute('aria-pressed', String(state === 'on'));
