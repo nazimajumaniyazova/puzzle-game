@@ -4,4 +4,5 @@ Jumaniyazova
 Nazima
 nums
 PRNG
+WASD
 WCAG

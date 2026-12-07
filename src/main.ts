@@ -2,8 +2,8 @@ import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { createStore } from './app/store';
 import type { GameState } from './core/index';
-import { createGame, createRng, createShuffled, gameReducer } from './core/index';
-import { createBoardView, createHeader } from './ui/index';
+import { createGame, createRng, createShuffled, decodePuzzle, gameReducer } from './core/index';
+import { bindInput, createBoardView, createHeader } from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -14,11 +14,18 @@ const shuffled = (size: number) => createShuffled(size, size, createRng(randomSe
 const app = document.querySelector('#app');
 if (app === null) throw new Error('next.html has no #app element');
 
+// A puzzle link (?p=4x4.…) wins over the saved game. The parameter is removed at once, so a
+// reload continues the saved game instead of starting the link again.
+const link = new URLSearchParams(location.search).get('p');
+if (link !== null) history.replaceState(null, '', location.pathname);
+const linked = link === null ? undefined : decodePuzzle(link);
 const restored = restoreGame();
-const store = createStore(
-  gameReducer,
-  restored.ok ? restored.state : createGame(shuffled(4), 'classic'),
-);
+
+const initialGame = (): GameState => {
+  if (linked?.ok) return createGame(linked.state, 'shared');
+  return restored.ok ? restored.state : createGame(shuffled(4), 'classic');
+};
+const store = createStore(gameReducer, initialGame());
 
 const header = createHeader({
   newGame(size) {
@@ -55,6 +62,21 @@ startClock(store, (ms) => {
 startAutosave(store, () => {
   header.showNotice('Progress cannot be saved in this browser.');
 });
-if (!restored.ok && restored.reason === 'corrupted') {
+bindInput(board.element, {
+  move(tile) {
+    store.dispatch({ type: 'move', tile, now: now() });
+  },
+  command(command) {
+    store.dispatch(
+      command.type === 'slide'
+        ? { type: 'slide', direction: command.direction, now: now() }
+        : { type: command.type, now: now() },
+    );
+  },
+});
+
+if (linked !== undefined && !linked.ok) {
+  header.showNotice('This puzzle link is broken, so a new game has started.');
+} else if (linked === undefined && !restored.ok && restored.reason === 'corrupted') {
   header.showNotice('The saved game could not be read, so a new game has started.');
 }
