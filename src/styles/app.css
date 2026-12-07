@@ -95,6 +95,9 @@ body {
   border-radius: var(--radius);
   background: var(--color-board);
   container-type: inline-size;
+
+  /* Swipes move tiles, so the page must not scroll or zoom under the finger. */
+  touch-action: none;
 }
 
 .board.is-paused {
