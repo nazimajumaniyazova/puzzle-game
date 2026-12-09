@@ -42,8 +42,12 @@ jobs:
         run: pnpm typecheck
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:coverage
-      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm build
+      # Measures what the build produced, so it needs a successful build.
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm size
 
   e2e:
     name: E2E (${{ matrix.project }})
