@@ -23,6 +23,12 @@ body {
   width: min(100vw - 2 * var(--space-3), var(--board-max));
 }
 
+/* The game's name (ADR-0007); a page needs one h1 for screen reader and search navigation. */
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
 .header {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Three tiles and a blank in a 2×2 board, in the game's board and tile colors. -->
+  <rect width="32" height="32" rx="6" fill="#1a1a1a"/>
+  <rect x="3" y="3" width="12" height="12" rx="2" fill="#199aae"/>
+  <rect x="17" y="3" width="12" height="12" rx="2" fill="#199aae"/>
+  <rect x="3" y="17" width="12" height="12" rx="2" fill="#199aae"/>
+</svg>
