@@ -21,3 +21,4 @@ rewritten.
 | [0003](0003-rendering-animation-accessibility.md) | Rendering, animation and accessibility | Accepted |
 | [0005](0005-mutation-testing.md)                  | Mutation testing                       | Accepted |
 | [0006](0006-sound-source.md)                      | Where the move sound comes from        | Accepted |
+| [0007](0007-game-name.md)                         | The game's name                        | Proposed |
