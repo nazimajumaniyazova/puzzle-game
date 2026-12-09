@@ -9,4 +9,6 @@ export type { InputHandlers } from './input';
 export { bindInput } from './input';
 export type { Command } from './input-map';
 export { createSound, isMove } from './sound';
+export type { Theme } from './theme';
+export { applyTheme, THEMES } from './theme';
 export { createWinDialog } from './win-dialog';

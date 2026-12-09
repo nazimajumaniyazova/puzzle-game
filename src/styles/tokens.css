@@ -1,16 +1,23 @@
 /*
  * Design tokens. The only file allowed to contain raw colors and spacing;
- * everything else uses var(--…). Light, dark and system themes come in #24.
+ * everything else uses var(--…).
+ *
+ * Themes: every color is light-dark(<light>, <dark>), and color-scheme picks the half. The page
+ * follows the system unless the player picks a theme, which sets data-theme on <html>.
+ * color-scheme also themes native parts: the select menu, the dialog and scrollbars.
+ * contrast.test.ts checks WCAG AA for both halves.
  */
 :root {
-  --color-bg: #252525;
-  --color-text: #199aae;
-  --color-board: #1a1a1a;
-  --color-tile: #199aae;
-  --color-tile-text: #102226;
-  --color-focus: #ffd166;
-  --color-button: #333;
-  --color-button-text: #e6f4f6;
+  color-scheme: light dark;
+
+  --color-bg: light-dark(#f4f7f8, #252525);
+  --color-text: light-dark(#0b6270, #199aae);
+  --color-board: light-dark(#d5e0e3, #1a1a1a);
+  --color-tile: light-dark(#199aae, #199aae);
+  --color-tile-text: light-dark(#102226, #102226);
+  --color-focus: light-dark(#a34f00, #ffd166);
+  --color-button: light-dark(#e1e9eb, #333);
+  --color-button-text: light-dark(#16323a, #e6f4f6);
   --color-backdrop: rgb(0 0 0 / 60%);
   --opacity-disabled: 0.5;
   --space-1: 4px;
@@ -20,4 +27,12 @@
   --focus-width: 3px;
   --board-max: 32rem;
   --font-family: system-ui, sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
