@@ -14,10 +14,12 @@ import {
 } from './core/index';
 import type { SoundState } from './ui/index';
 import {
+  announce,
   applyTheme,
   bindInput,
   createBoardView,
   createHeader,
+  createLiveRegion,
   createSound,
   createWinDialog,
   isMove,
@@ -97,7 +99,8 @@ const winDialog = createWinDialog({
     if (!board.element.contains(document.activeElement)) board.focus();
   },
 });
-app.append(header.element, board.element, winDialog.element);
+const live = createLiveRegion();
+app.append(header.element, board.element, live.element, winDialog.element);
 
 const loadedRecords = loadRecords();
 let records: Records = loadedRecords.ok ? loadedRecords.records : {};
@@ -119,12 +122,17 @@ const celebrate = (game: GameState, landed: Promise<void>): void => {
 
 const show = (state: GameState): void => {
   header.render(state);
-  board.element.classList.toggle('is-paused', state.status === 'paused');
+  const paused = state.status === 'paused';
+  board.element.classList.toggle('is-paused', paused);
+  // A paused board takes no moves, so it leaves the tab order and the accessibility tree too.
+  board.element.inert = paused;
 };
 show(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
   show(next);
+  const said = announce(prev, next);
+  if (said !== null) live.say(said);
   if (soundState() === 'on' && isMove(prev, next) && sound?.click() === false) {
     soundFailed = true;
     header.showSound(soundState());
