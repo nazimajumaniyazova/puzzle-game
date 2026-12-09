@@ -68,6 +68,12 @@ body {
   cursor: pointer;
 }
 
+/* A pressed toggle (sound on) looks like a tile, so its state shows without reading the label. */
+.button[aria-pressed='true'] {
+  background: var(--color-tile);
+  color: var(--color-tile-text);
+}
+
 .button[aria-disabled='true'] {
   opacity: var(--opacity-disabled);
   cursor: default;
