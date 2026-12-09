@@ -118,7 +118,11 @@ export default defineConfig([
     extends: [tseslint.disableTypeChecked],
     rules: { '@typescript-eslint/explicit-module-boundary-types': 'off' },
   },
-  { files: ['*.config.{js,ts}'], rules: { 'import-x/no-default-export': 'off' } },
+  // Tools that read a default export: Vite, Vitest, Playwright and the rest, and size-limit.
+  {
+    files: ['*.config.{js,ts}', '.size-limit.js'],
+    rules: { 'import-x/no-default-export': 'off' },
+  },
 
   prettier, // always last
 ]);

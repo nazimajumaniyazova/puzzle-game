@@ -32,6 +32,7 @@ workflow. Every new dependency or abstraction must solve a named problem of _thi
 | `pnpm format` / `pnpm format:check` | Prettier                                           |
 | `pnpm test` / `pnpm test:coverage`  | Vitest (`FC_NUM_RUNS` sets fast-check runs)        |
 | `pnpm e2e`                          | Playwright against the production build            |
+| `pnpm size`                         | Bundle budget (size-limit) for the last build      |
 
 ## Layers
 
