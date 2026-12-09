@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 // 4×4, one move from solved: the blank is third in the last row.
-const NEAR_SOLVED = './next.html?p=4x4.BCDEFGHIJKLMNOAP';
+const NEAR_SOLVED = './?p=4x4.BCDEFGHIJKLMNOAP';
 
 const soundButton = (page: Page) => page.getByRole('button', { name: 'Sound' });
 const tile = (page: Page, n: number) => page.locator(`.board .tile[data-tile="${String(n)}"]`);
@@ -66,7 +66,7 @@ test('without Web Audio the toggle is off and the page says why', async ({ page 
     // Simulates a browser without Web Audio; the property is configurable on window.
     Reflect.deleteProperty(window, 'AudioContext');
   });
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(soundButton(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('status')).toHaveText('Sound is not available in this browser.');

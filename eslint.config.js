@@ -20,14 +20,7 @@ const NO_HTML_STRINGS = [
 ];
 
 export default defineConfig([
-  globalIgnores([
-    'dist',
-    'coverage',
-    'playwright-report',
-    'test-results',
-    'reports',
-    'public/legacy',
-  ]),
+  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results', 'reports']),
 
   js.configs.recommended,
   tseslint.strictTypeChecked,

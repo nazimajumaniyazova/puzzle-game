@@ -3,12 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="shortcut icon" href="#" />
-    <!-- Stage 1: the 2022 game is served unchanged from public/legacy until the rewrite replaces it. -->
-    <link rel="stylesheet" href="/legacy/css/style.css" />
-    <title>Gem Puzzle by NJ</title>
+    <title>Sliding Puzzle</title>
+    <meta
+      name="description"
+      content="A sliding puzzle from 3×3 to 8×8 that only deals solvable boards. Play with the mouse, keys or swipes; undo, redo and your progress are kept."
+    />
+    <meta name="author" content="Nazima Jumaniyazova" />
+    <!-- The --color-bg values from tokens.css; e2e/page.spec.ts checks that they still match. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7f8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#252525" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/app.css" />
   </head>
   <body>
-    <script src="/legacy/js/main.js"></script>
+    <main id="app">
+      <h1 class="title">Sliding Puzzle</h1>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

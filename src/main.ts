@@ -32,7 +32,7 @@ const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?
 const shuffled = (size: number) => createShuffled(size, size, createRng(randomSeed()));
 
 const app = document.querySelector('#app');
-if (app === null) throw new Error('next.html has no #app element');
+if (app === null) throw new Error('index.html has no #app element');
 
 // A puzzle link (?p=4x4.…) wins over the saved game. The parameter is removed at once, so a
 // reload continues the saved game instead of starting the link again.

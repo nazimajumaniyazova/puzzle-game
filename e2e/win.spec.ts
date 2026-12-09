@@ -31,7 +31,7 @@ const press = (page: Page, key: string): Promise<number> =>
 // Old issue 4: the 2022 game opened its win message seconds after the last move.
 test('opens when the last tile lands, not before and not later', async ({ page }) => {
   await watchDialog(page);
-  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  await page.goto(`./?p=${NEAR_SOLVED}`);
   // Right after loading, Chrome starts animations only with its first frames; wait for them.
   await page.evaluate(
     () =>
@@ -48,7 +48,7 @@ test('opens when the last tile lands, not before and not later', async ({ page }
 });
 
 test('shows the result, and focus goes back to the board on close', async ({ page }) => {
-  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  await page.goto(`./?p=${NEAR_SOLVED}`);
   await page.keyboard.press('ArrowLeft');
   await expect(result(page, 0)).toHaveText('0:00');
   await expect(result(page, 1)).toHaveText('1');
@@ -60,7 +60,7 @@ test('shows the result, and focus goes back to the board on close', async ({ pag
 });
 
 test('Play again starts a new game of the same size', async ({ page }) => {
-  await page.goto(`./next.html?p=${NEAR_SOLVED}`);
+  await page.goto(`./?p=${NEAR_SOLVED}`);
   await page.keyboard.press('ArrowLeft');
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(dialog(page)).toBeHidden();
@@ -90,7 +90,7 @@ test('compares a win with the best and keeps the better result', async ({ page }
     },
     { saveKey: SAVE_KEY, recordsKey: RECORDS_KEY, board: NEAR_SOLVED },
   );
-  await page.goto('./next.html');
+  await page.goto('./');
   await page.keyboard.press('ArrowLeft');
   await expect(result(page, 0)).toHaveText('0:05, best 0:03');
   await expect(result(page, 1)).toHaveText('1, new best');
@@ -105,7 +105,7 @@ test('starts the records over when they are corrupted, and says so', async ({ pa
   await page.addInitScript((key) => {
     localStorage.setItem(key, '{"version":');
   }, RECORDS_KEY);
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page.getByRole('status')).toHaveText(
     'Your best results could not be read, so they start over.',
   );

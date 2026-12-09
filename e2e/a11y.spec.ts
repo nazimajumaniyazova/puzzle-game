@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 // 4×4, one move from solved: the last row is 13, 14, blank, 15.
-const NEAR_SOLVED = './next.html?p=4x4.BCDEFGHIJKLMNOAP';
+const NEAR_SOLVED = './?p=4x4.BCDEFGHIJKLMNOAP';
 
 /** Fails with axe's own list of WCAG 2.2 A and AA violations, which names the rule and element. */
 const expectNoViolations = async (page: Page): Promise<void> => {
@@ -18,7 +18,7 @@ const announcement = (page: Page) => page.locator('.visually-hidden[aria-live="p
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the game screen has no axe violations in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto('./next.html');
+    await page.goto('./');
     await expectNoViolations(page);
   });
 }
@@ -51,7 +51,7 @@ test('a screen reader hears moves, undo, the win, pause and a new game', async (
 
 // Old issue 7: every 2022 control was a span, so a keyboard could not reach or see any of them.
 test('Tab reaches every control and tile, and each shows a focus ring', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   const reached: { name: string; outline: string }[] = [];
   for (let i = 0; i < 22; i += 1) {
     await page.keyboard.press('Tab');

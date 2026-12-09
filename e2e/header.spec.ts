@@ -8,7 +8,7 @@ const order = (page: Page): Promise<string[]> =>
   page.locator('.board > *').evaluateAll((nodes) => nodes.map((node) => node.textContent));
 
 test('starts with no time, no moves and nothing to undo', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page.getByRole('definition').first()).toHaveText('0:00');
   await expect(page.getByRole('definition').nth(1)).toHaveText('0');
   for (const name of ['Undo', 'Redo', 'Pause']) {
@@ -17,7 +17,7 @@ test('starts with no time, no moves and nothing to undo', async ({ page }) => {
 });
 
 test('starts a new game of the chosen size', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   await page.getByLabel('Size').selectOption('3');
   await expect(page.getByRole('group', { name: 'Board, 4 by 4' })).toBeVisible();
   await page.getByRole('button', { name: 'New game' }).click();
@@ -26,7 +26,7 @@ test('starts a new game of the chosen size', async ({ page }) => {
 });
 
 test('restores the game after a reload', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   await page.getByLabel('Size').selectOption('5');
   await page.getByRole('button', { name: 'New game' }).click();
   const before = await order(page);
@@ -42,7 +42,7 @@ test('says when progress cannot be saved, and the game goes on', async ({ page }
       throw new DOMException('Full', 'QuotaExceededError');
     };
   });
-  await page.goto('./next.html');
+  await page.goto('./');
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.getByRole('status')).toHaveText('Progress cannot be saved in this browser.');
   await expect(page.locator('.board .tile')).toHaveCount(15);
@@ -52,7 +52,7 @@ test('starts a new game when the save is corrupted, and says so', async ({ page 
   await page.addInitScript((key) => {
     localStorage.setItem(key, '{"version":1,');
   }, SAVE_KEY);
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page.getByRole('status')).toHaveText(
     'The saved game could not be read, so a new game has started.',
   );
