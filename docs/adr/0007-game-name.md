@@ -1,6 +1,6 @@
 # 0007. The game's name
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-09
 - Issue: #26
 
@@ -64,10 +64,11 @@ clarity.
 
 ## Decision
 
-Filled in after the owner's choice.
+Option B, "Sliding Puzzle", chosen by the owner on 2026-12-09, following the recommendation.
 
 ## Consequences
 
-- `<title>`, the visible `<h1>`, the meta description and the README heading use the chosen name.
-  `<meta name="author">` names the author.
+- `<title>`, the visible `<h1>`, the meta description and the README heading say "Sliding
+  Puzzle".
+- `<meta name="author">` names the author, so the title carries no initials.
 - The repository name and the Pages address do not change.
