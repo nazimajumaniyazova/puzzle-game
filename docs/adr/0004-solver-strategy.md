@@ -43,8 +43,8 @@ overestimates. Manhattan distance plus linear conflict is the standard admissibl
 
 - Pros: the smallest code, about 150 lines for the search and the heuristics. No memory beyond
   the board.
-- Cons: on 4×4 it often does not finish in time. The median board took **4.8 s**, 10 of 25 took over 15 s, one of
-  them did not finish in 60 s. With a 2-second budget only **8 of 25** starting
+- Cons: on 4×4 it often does not finish in time. The median board took **4.8 s**, 10 of 25 took
+  over 15 s, one of them did not finish in 60 s. With a 2-second budget only **8 of 25** starting
   boards would get an optimum on this machine, fewer on a phone. Most 4×4 games would show
   "strategy move" hints and no optimum in the win dialog, even though 4×4 is the size people play
   most.
