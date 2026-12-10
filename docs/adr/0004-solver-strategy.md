@@ -1,6 +1,6 @@
 # 0004. Solver strategy
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
 - Issue: #84
 
@@ -84,18 +84,21 @@ and `docs/performance.md` (#90) records the real "before and after" numbers.
 
 ## Decision
 
-Filled in after the owner's choice.
+Option B, chosen by the owner on 2026-12-10, following the recommendation.
 
 ## Consequences
-
-To be filled in after the decision. For B, expected:
 
 - `src/solver`: heuristics, IDA* on typed arrays, pattern databases for 4×4, and the
   constructive solver; all pure, test-first (#85, #89).
 - `src/solver/worker.ts` builds the tables lazily on the first 4×4 game and keeps them while
   the page is open (#86). Hints report "optimal move" or "strategy move" depending on which
   solver answered (#87).
+- Option A's search lands first and the tables second, so `docs/performance.md` can show the
+  real numbers before and after the tables (#90).
 - The 25 seeds stay in the repository as the benchmark set for `vitest bench` (#90).
+- A phone may take 10–20 s to build the tables. Until they are ready, the first hints of the
+  first 4×4 game come from option A's search or from the constructive solver. If that delay
+  turns out to matter on real phones, shipping prebuilt tables needs a new ADR.
 
 ## Appendix: measurements
 
