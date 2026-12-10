@@ -2,22 +2,11 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 
 import { direction } from '../../test/arbitraries';
-import type { PuzzleState, Tile } from '../core/index';
-import { createRng, createShuffled, createSolved, isSolved, move, slide } from '../core/index';
+import { replay } from '../../test/replay';
+import type { PuzzleState } from '../core/index';
+import { createRng, createShuffled, createSolved, isSolved, slide } from '../core/index';
 import { estimate } from './heuristics';
 import { solveOptimal } from './ida';
-
-/** Plays `moves` one by one, failing on any move that is not a single step into the blank. */
-function replay(state: PuzzleState, moves: readonly Tile[]): PuzzleState {
-  return moves.reduce((current, tile) => {
-    const cell = current.tiles.indexOf(tile);
-    const blank = current.tiles.indexOf(0);
-    const rows = Math.abs(Math.floor(cell / current.cols) - Math.floor(blank / current.cols));
-    const cols = Math.abs((cell % current.cols) - (blank % current.cols));
-    expect(rows + cols, `tile ${String(tile)} is next to the blank`).toBe(1);
-    return move(current, tile);
-  }, state);
-}
 
 /** A board from the benchmark set of ADR-0004. */
 const benchmark = (n: string): PuzzleState => createShuffled(4, 4, createRng(`bench-4x4-${n}`));
