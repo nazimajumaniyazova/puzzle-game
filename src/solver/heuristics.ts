@@ -8,7 +8,7 @@ const BLANK = 0;
  * so the fallback never runs; it is here once instead of at every read, to satisfy
  * `noUncheckedIndexedAccess`.
  */
-const read = (cells: ArrayLike<number>, index: number): number => cells[index] ?? BLANK;
+export const read = (cells: ArrayLike<number>, index: number): number => cells[index] ?? BLANK;
 
 /**
  * Scratch space for `longestRun`, reused because the solver recomputes conflicts in its inner
@@ -33,7 +33,7 @@ function extendRun(value: number, length: number): number {
  * step out of the row and back, two moves that Manhattan distance does not count. The fewest
  * tiles to move out are those outside the longest increasing run of goal columns.
  */
-function rowConflict(tiles: ArrayLike<number>, cols: number, row: number): number {
+export function rowConflict(tiles: ArrayLike<number>, cols: number, row: number): number {
   let inLine = 0;
   let run = 0;
   for (let col = 0; col < cols; col++) {
@@ -46,7 +46,12 @@ function rowConflict(tiles: ArrayLike<number>, cols: number, row: number): numbe
 }
 
 /** The same as `rowConflict` for a column: goal rows must increase from top to bottom. */
-function colConflict(tiles: ArrayLike<number>, rows: number, cols: number, col: number): number {
+export function colConflict(
+  tiles: ArrayLike<number>,
+  rows: number,
+  cols: number,
+  col: number,
+): number {
   let inLine = 0;
   let run = 0;
   for (let row = 0; row < rows; row++) {
