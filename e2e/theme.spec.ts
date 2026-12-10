@@ -10,7 +10,7 @@ const background = (page: Page): Promise<string> =>
 
 test('follows the system theme until one is chosen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page.getByLabel('Theme')).toHaveValue('system');
   expect(await background(page)).toBe(LIGHT_BG);
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -19,7 +19,7 @@ test('follows the system theme until one is chosen', async ({ page }) => {
 
 test('a chosen theme wins over the system and survives a reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('./next.html');
+  await page.goto('./');
   await page.getByLabel('Theme').selectOption('light');
   expect(await background(page)).toBe(LIGHT_BG);
   await page.reload();
@@ -29,7 +29,7 @@ test('a chosen theme wins over the system and survives a reload', async ({ page 
 
 // Choosing a theme must not end the game, unlike the Size menu would if it started one.
 test('choosing a theme keeps the game', async ({ page }) => {
-  await page.goto('./next.html?p=4x4.BCDEFGHIJKLMNOAP');
+  await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
   await page.keyboard.press('ArrowRight');
   await page.getByLabel('Theme').selectOption('dark');
   await expect(page.getByRole('definition').nth(1)).toHaveText('1');

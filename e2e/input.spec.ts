@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 // 4×4, one move from solved: the blank is third in the last row, between tiles 14 and 15.
-const NEAR_SOLVED = './next.html?p=4x4.BCDEFGHIJKLMNOAP';
+const NEAR_SOLVED = './?p=4x4.BCDEFGHIJKLMNOAP';
 
 /** The last row of the board in DOM order, the blank as an empty string. */
 const lastRow = async (page: Page): Promise<string[]> =>
@@ -89,7 +89,7 @@ test('a move does not animate when reduced motion is asked for', async ({ page }
 });
 
 test('a broken puzzle link starts a new game and says so', async ({ page }) => {
-  await page.goto('./next.html?p=4x4.nope');
+  await page.goto('./?p=4x4.nope');
   await expect(page.getByRole('status')).toHaveText(
     'This puzzle link is broken, so a new game has started.',
   );

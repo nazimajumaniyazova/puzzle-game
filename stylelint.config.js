@@ -2,7 +2,7 @@
 export default {
   extends: ['stylelint-config-standard'],
   plugins: ['stylelint-declaration-strict-value'],
-  ignoreFiles: ['public/legacy/**', 'dist/**', 'coverage/**'],
+  ignoreFiles: ['dist/**', 'coverage/**'],
   rules: {
     // Colors and spacing come from tokens.css only.
     'scale-unlimited/declaration-strict-value': [

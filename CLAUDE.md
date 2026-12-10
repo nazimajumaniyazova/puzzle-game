@@ -36,14 +36,14 @@ workflow. Every new dependency or abstraction must solve a named problem of _thi
 
 ## Layers
 
-| Folder          | Contents                                                                               |
-| --------------- | -------------------------------------------------------------------------------------- |
-| `src/core`      | Pure logic: no DOM, timers, `Math.random` or `Date`. Time arrives in actions as `now`. |
-| `src/solver`    | Pure solving algorithms (stage 4) plus a thin Web Worker wrapper.                      |
-| `src/ui`        | DOM: rendering, animation, input, dialogs, sound.                                      |
-| `src/app`       | Glue: store, effects (timer, storage, URL, worker), bootstrap.                         |
-| `src/styles`    | `tokens.css` (custom properties, themes) and `app.css`.                                |
-| `public/legacy` | The 2022 game, served unchanged until stage 3 removes it.                              |
+| Folder       | Contents                                                                               |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `src/core`   | Pure logic: no DOM, timers, `Math.random` or `Date`. Time arrives in actions as `now`. |
+| `src/solver` | Pure solving algorithms (stage 4) plus a thin Web Worker wrapper.                      |
+| `src/ui`     | DOM: rendering, animation, input, dialogs, sound.                                      |
+| `src/app`    | Glue: store, effects (timer, storage, URL, worker), bootstrap.                         |
+| `src/styles` | `tokens.css` (custom properties, themes) and `app.css`.                                |
+| `public`     | Static files copied into the build as they are: the icon.                              |
 
 Dependency rules — `app → core, solver (via worker), ui`; `ui → core`; `solver → core`;
 `core → nothing`. The compiler enforces the pure layers (`tsconfig.core.json` has no DOM or Node

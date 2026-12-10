@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// The new game lives on next.html until #27 moves it to the main page.
 test.beforeEach(async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
 });
 
 test('shows a 4×4 board of 15 tile buttons', async ({ page }) => {

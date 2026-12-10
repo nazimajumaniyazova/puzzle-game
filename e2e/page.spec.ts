@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 const CSP =
   "default-src 'self'; img-src 'self' blob: data:; worker-src 'self'; object-src 'none'; base-uri 'self'";
 
-const NEAR_SOLVED = './next.html?p=4x4.BCDEFGHIJKLMNOAP';
+const NEAR_SOLVED = './?p=4x4.BCDEFGHIJKLMNOAP';
 
 /** Collects CSP violations in `data-csp-violations` on <html>, so a test can show what was blocked. */
 const recordViolations = async (page: Page): Promise<void> => {
@@ -20,7 +20,7 @@ const recordViolations = async (page: Page): Promise<void> => {
 };
 
 test('names the game and describes it', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page).toHaveTitle('Sliding Puzzle');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sliding Puzzle');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -34,7 +34,7 @@ test('names the game and describes it', async ({ page }) => {
 });
 
 test('has an icon that loads', async ({ page, request }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   const href = await page.locator('link[rel="icon"]').getAttribute('href');
   expect(href).not.toBeNull();
   const response = await request.get(new URL(href ?? '', page.url()).href);
@@ -46,7 +46,7 @@ test('has an icon that loads', async ({ page, request }) => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`theme-color matches the ${colorScheme} background`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto('./next.html');
+    await page.goto('./');
     const { meta, background } = await page.evaluate(() => {
       const active = Array.from(
         document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
@@ -64,7 +64,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('the production build sets the content security policy', async ({ page }) => {
-  await page.goto('./next.html');
+  await page.goto('./');
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
     'content',
     CSP,
