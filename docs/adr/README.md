@@ -19,7 +19,7 @@ rewritten.
 | [0001](0001-architecture-and-state.md)            | Architecture and state management      | Accepted |
 | [0002](0002-board-generation.md)                  | Board generation                       | Accepted |
 | [0003](0003-rendering-animation-accessibility.md) | Rendering, animation and accessibility | Accepted |
-| [0004](0004-solver-strategy.md)                   | Solver strategy                        | Proposed |
+| [0004](0004-solver-strategy.md)                   | Solver strategy                        | Accepted |
 | [0005](0005-mutation-testing.md)                  | Mutation testing                       | Accepted |
 | [0006](0006-sound-source.md)                      | Where the move sound comes from        | Accepted |
 | [0007](0007-game-name.md)                         | The game's name                        | Accepted |
