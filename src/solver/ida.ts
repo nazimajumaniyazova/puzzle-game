@@ -1,5 +1,6 @@
 import type { PuzzleState, Tile } from '../core/index';
 import { isSolvable, manhattanDistance } from '../core/index';
+import { neighborTable } from './grid';
 import { colConflict, linearConflict, read, rowConflict } from './heuristics';
 
 /** The outcome of an optimal search. `moves` are tiles to move one step each, in order. */
@@ -23,20 +24,6 @@ const CHECK_INTERVAL = 4096;
 /** Returned by the recursive search instead of a bound, which is never negative. */
 const FOUND = -1;
 const STOPPED = -2;
-
-/** The four neighbors of each cell, flattened: cell * 4 + k, and -1 where the edge is. */
-function neighborTable(rows: number, cols: number): Int8Array {
-  const table = new Int8Array(rows * cols * 4).fill(-1);
-  for (let cell = 0; cell < rows * cols; cell++) {
-    const row = Math.floor(cell / cols);
-    const col = cell % cols;
-    if (row > 0) table[cell * 4] = cell - cols;
-    if (row < rows - 1) table[cell * 4 + 1] = cell + cols;
-    if (col > 0) table[cell * 4 + 2] = cell - 1;
-    if (col < cols - 1) table[cell * 4 + 3] = cell + 1;
-  }
-  return table;
-}
 
 /**
  * Finds a shortest solution with IDA*: depth-first search under a cost bound that grows to the
