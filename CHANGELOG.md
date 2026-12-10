@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.0.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.5.0...v2.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **app:** the 2022 game and its sounds are removed; the page at the same address is the rewritten game, which does not read 2022 state.
+
+### Features
+
+* **app:** add the store and a clock that pauses in hidden tabs ([#68](https://github.com/nazimajumaniyazova/puzzle-game/issues/68)) ([ab4b7d2](https://github.com/nazimajumaniyazova/puzzle-game/commit/ab4b7d26dd12fe7263194893f49ad61309de6edb)), closes [#20](https://github.com/nazimajumaniyazova/puzzle-game/issues/20)
+* **app:** name the page and add metadata and a content security policy ([#80](https://github.com/nazimajumaniyazova/puzzle-game/issues/80)) ([5d54084](https://github.com/nazimajumaniyazova/puzzle-game/commit/5d540848fe04aacd16ac7b83430d72e23fd35b2a)), closes [#26](https://github.com/nazimajumaniyazova/puzzle-game/issues/26)
+* **app:** replace the 2022 game with the rewrite ([#83](https://github.com/nazimajumaniyazova/puzzle-game/issues/83)) ([ae8d7b4](https://github.com/nazimajumaniyazova/puzzle-game/commit/ae8d7b44b5e731c1ada87f27c724de8fa80e9acf)), closes [#27](https://github.com/nazimajumaniyazova/puzzle-game/issues/27)
+* **app:** save the game to localStorage after every change ([#69](https://github.com/nazimajumaniyazova/puzzle-game/issues/69)) ([15a3f60](https://github.com/nazimajumaniyazova/puzzle-game/commit/15a3f600b475687f43741eaacc6265e7ee2d5186)), closes [#20](https://github.com/nazimajumaniyazova/puzzle-game/issues/20)
+* **core:** keep personal bests per board size ([#73](https://github.com/nazimajumaniyazova/puzzle-game/issues/73)) ([8c72025](https://github.com/nazimajumaniyazova/puzzle-game/commit/8c72025d52613173f722c0b184ef7c4e538c8de2))
+* **core:** save and restore games with a guard against bad data ([#65](https://github.com/nazimajumaniyazova/puzzle-game/issues/65)) ([73ae528](https://github.com/nazimajumaniyazova/puzzle-game/commit/73ae528757a9fddb878082c7baac0833b82e9c68)), closes [#16](https://github.com/nazimajumaniyazova/puzzle-game/issues/16)
+* **styles:** add light and dark themes that follow the system ([#77](https://github.com/nazimajumaniyazova/puzzle-game/issues/77)) ([1b86029](https://github.com/nazimajumaniyazova/puzzle-game/commit/1b860293fadd0bed07bb9e21cef5189f10ca2b3d)), closes [#24](https://github.com/nazimajumaniyazova/puzzle-game/issues/24)
+* **ui:** add a header with time, moves and game controls ([#71](https://github.com/nazimajumaniyazova/puzzle-game/issues/71)) ([8fd8dcf](https://github.com/nazimajumaniyazova/puzzle-game/commit/8fd8dcf5360eb5b13e3f42556be5b4e3017a60d1)), closes [#21](https://github.com/nazimajumaniyazova/puzzle-game/issues/21)
+* **ui:** announce moves to screen readers and check pages with axe ([#78](https://github.com/nazimajumaniyazova/puzzle-game/issues/78)) ([464d808](https://github.com/nazimajumaniyazova/puzzle-game/commit/464d8084a8a1e34436fdf4ec79a289509bb668fd)), closes [#25](https://github.com/nazimajumaniyazova/puzzle-game/issues/25)
+* **ui:** click on every move with a tone made in web audio ([#76](https://github.com/nazimajumaniyazova/puzzle-game/issues/76)) ([25c486f](https://github.com/nazimajumaniyazova/puzzle-game/commit/25c486f24397257caa30d8795ec23f1df545dacd)), closes [#23](https://github.com/nazimajumaniyazova/puzzle-game/issues/23)
+* **ui:** play with clicks, keys and swipes ([#72](https://github.com/nazimajumaniyazova/puzzle-game/issues/72)) ([0f8174f](https://github.com/nazimajumaniyazova/puzzle-game/commit/0f8174f5c2c097c4b96d2874edfcb5b766df56f8)), closes [#22](https://github.com/nazimajumaniyazova/puzzle-game/issues/22)
+* **ui:** render the board as a grid of buttons with flip animation ([#70](https://github.com/nazimajumaniyazova/puzzle-game/issues/70)) ([8ecd3a9](https://github.com/nazimajumaniyazova/puzzle-game/commit/8ecd3a9970ad77c7bc8525cce979e29543c7dca9)), closes [#21](https://github.com/nazimajumaniyazova/puzzle-game/issues/21)
+* **ui:** show a win dialog with time, moves and personal best ([#75](https://github.com/nazimajumaniyazova/puzzle-game/issues/75)) ([c11aad3](https://github.com/nazimajumaniyazova/puzzle-game/commit/c11aad3a6de5d7bac25c1b5e5eb84cb706a3e7c6)), closes [#21](https://github.com/nazimajumaniyazova/puzzle-game/issues/21)
+
+
+### Documentation
+
+* **repo:** add adr-0003 on rendering, animation and accessibility ([#67](https://github.com/nazimajumaniyazova/puzzle-game/issues/67)) ([8b4308b](https://github.com/nazimajumaniyazova/puzzle-game/commit/8b4308b0d75b4e4cf3408890334529d2c1e1b913)), closes [#19](https://github.com/nazimajumaniyazova/puzzle-game/issues/19)
+* **repo:** add adr-0006 on where the move sound comes from ([#74](https://github.com/nazimajumaniyazova/puzzle-game/issues/74)) ([2c92f42](https://github.com/nazimajumaniyazova/puzzle-game/commit/2c92f42bf8a00b02470bf023cf7381c0898ef510))
+* **repo:** add adr-0007 on the game's name ([#79](https://github.com/nazimajumaniyazova/puzzle-game/issues/79)) ([d575c0e](https://github.com/nazimajumaniyazova/puzzle-game/commit/d575c0ebcf5a218203ebd6f80b1d4cd080e8efb6))
+* **repo:** record the decision not to add mutation testing ([#64](https://github.com/nazimajumaniyazova/puzzle-game/issues/64)) ([37b5667](https://github.com/nazimajumaniyazova/puzzle-game/commit/37b56672651fd44f18441347606d5ac9d96eb10f)), closes [#17](https://github.com/nazimajumaniyazova/puzzle-game/issues/17)
+
 ## [1.5.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.4.0...v1.5.0) (2026-12-03)
 
 
