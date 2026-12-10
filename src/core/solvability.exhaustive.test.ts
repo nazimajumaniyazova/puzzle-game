@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { distances, keyOf, tilesOf } from '../../test/distances';
 import { forEachPermutation } from '../../test/permutations';
-import type { Direction, PuzzleState } from './index';
-import { createSolved, isSolvable, slide } from './index';
+import { isSolvable } from './index';
 
 // Proof by exhaustion: for every board up to 9 cells, isSolvable agrees with what breadth-first
 // search can actually reach from the solved board. The expected numbers were computed beforehand
@@ -16,36 +16,8 @@ const SIZES = [
   { rows: 3, cols: 3, permutations: 362_880, reachable: 181_440, maxDistance: 31 },
 ] as const;
 
-const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
-
 // 3×3 takes about a second locally; the margin is for slow CI runners.
 const TIMEOUT_MS = 60_000;
-
-/** A board as one number in base rows*cols: fast to hash, and 9^9 still fits in a double. */
-const keyOf = (tiles: readonly number[]): number =>
-  tiles.reduce((key, tile) => key * tiles.length + tile, 0);
-
-/** Distance from the solved board to every reachable board, by breadth-first search. */
-function distances(rows: number, cols: number): ReadonlyMap<number, number> {
-  const solved = createSolved(rows, cols);
-  const seen = new Map([[keyOf(solved.tiles), 0]]);
-  let frontier: PuzzleState[] = [solved];
-  for (let distance = 1; frontier.length > 0; distance++) {
-    const next: PuzzleState[] = [];
-    for (const state of frontier) {
-      for (const dir of DIRECTIONS) {
-        const neighbor = slide(state, dir);
-        const key = keyOf(neighbor.tiles);
-        if (!seen.has(key)) {
-          seen.set(key, distance);
-          next.push(neighbor);
-        }
-      }
-    }
-    frontier = next;
-  }
-  return seen;
-}
 
 describe.each(SIZES)('$rows×$cols', ({ rows, cols, permutations, reachable, maxDistance }) => {
   let cached: ReadonlyMap<number, number> | undefined;
@@ -89,9 +61,7 @@ describe('3×3 hardest positions', () => {
     'are exactly two, both 31 moves away',
     () => {
       const hardest = [...distances(3, 3)].filter(([, distance]) => distance === 31);
-      const boards = hardest.map(([key]) =>
-        Array.from({ length: 9 }, (_, i) => Math.floor(key / 9 ** (8 - i)) % 9),
-      );
+      const boards = hardest.map(([key]) => tilesOf(key, 9));
       expect(boards).toHaveLength(2);
       expect(boards).toEqual(
         expect.arrayContaining([
