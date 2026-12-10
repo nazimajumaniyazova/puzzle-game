@@ -99,6 +99,10 @@ Option B, chosen by the owner on 2026-12-10, following the recommendation.
 - A phone may take 10–20 s to build the tables. Until they are ready, the first hints of the
   first 4×4 game come from option A's search or from the constructive solver. If that delay
   turns out to matter on real phones, shipping prebuilt tables needs a new ADR.
+- Implementation note (#85): each table is indexed by the cells of its five tiles as they are,
+  16⁵ = 1,048,576 entries, so the three take 3 MB instead of the 1.5 MB above. A move then
+  updates the index with one addition; with the compact index the search on board 06 took about
+  twice as long. Building the tables needs up to 45 MB while it runs, freed afterwards.
 
 ## Appendix: measurements
 
