@@ -2,7 +2,7 @@ import { createAssistant } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
-import { replay } from './app/replay';
+import { playMoves, replay } from './app/replay';
 import { loadSettings, saveSettings } from './app/settings';
 import { createSolverClient } from './app/solver';
 import { createStore } from './app/store';
@@ -75,6 +75,9 @@ const header = createHeader({
   hint() {
     askHint();
   },
+  solve() {
+    solveForMe();
+  },
   togglePause() {
     const type = store.getState().status === 'paused' ? 'resume' : 'pause';
     store.dispatch({ type, now: now() });
@@ -137,7 +140,12 @@ const celebrate = (game: GameState, landed: Promise<void>): void => {
 
 /** The pause between moves of a replay: long enough to follow, short enough for 60 moves. */
 const REPLAY_PAUSE_MS = 250;
+const replayPause = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, REPLAY_PAUSE_MS));
 let replaying: { readonly stop: () => void } | undefined;
+let solving: { readonly stop: () => void } | undefined;
+// True while the solver's own move is dispatched: the store listener tells it from the player's.
+let solverMoving = false;
 
 /** Plays the optimal solution from the starting board; the game itself stays solved. */
 function playOptimum(): void {
@@ -148,7 +156,7 @@ function playOptimum(): void {
     live.say(`Optimal solution, ${String(moves.length)} ${moves.length === 1 ? 'move' : 'moves'}.`);
     const playback = replay(game.start, moves, {
       show: (next) => board.render(next),
-      wait: () => new Promise((resolve) => setTimeout(resolve, REPLAY_PAUSE_MS)),
+      wait: replayPause,
     });
     replaying = playback;
     void playback.finished.then((done) => {
@@ -183,6 +191,46 @@ function askHint(): void {
   });
 }
 
+/**
+ * Marks the game assisted, then plays the rest of a solution as ordinary moves, so the clock, the
+ * move count and the win work as usual. Any change the solver did not make, or a pause, hands the
+ * game back to the player at once (see the store listener).
+ */
+function solveForMe(): void {
+  const game = store.getState();
+  if (game.status !== 'ready' && game.status !== 'playing') return;
+  store.dispatch({ type: 'assist' });
+  header.showHint('Looking for a solution…');
+  void assistant.solution(game).then((found) => {
+    const current = store.getState();
+    if (current.board !== game.board || current.status === 'paused') return;
+    if (found === undefined) {
+      header.showHint('No solution is available right now.');
+      live.say('No solution is available right now.');
+      return;
+    }
+    header.showHint('');
+    const count = found.moves.length;
+    live.say(
+      `Solving in ${String(count)} ${count === 1 ? 'move' : 'moves'}. Move a tile or pause to take over.`,
+    );
+    // Stopped here, not on the click: two quick clicks would otherwise start two plays.
+    solving?.stop();
+    solving = playMoves(found.moves, {
+      wait: replayPause,
+      step(tile) {
+        solverMoving = true;
+        try {
+          store.dispatch({ type: 'move', tile, now: now() });
+        } finally {
+          solverMoving = false;
+        }
+        return true;
+      },
+    });
+  });
+}
+
 show(store.getState());
 assistant.observe(store.getState());
 void board.render(store.getState().board);
@@ -200,6 +248,10 @@ store.subscribe((next, prev) => {
   assistant.observe(next);
   // Any new board, such as a new game, ends a replay before it draws again.
   if (next.board !== prev.board) replaying?.stop();
+  // The player's own move, undo, new game or pause takes the game back from the solver. Checked
+  // here, not before the solver's next move: a pause and resume between two of its moves would
+  // leave nothing to see then.
+  if (!solverMoving && (next.board !== prev.board || next.status === 'paused')) solving?.stop();
   // A hint is about one board; any move, a new game or a pause ends it.
   if (next.board !== prev.board || next.status === 'paused') {
     board.showHint(undefined);

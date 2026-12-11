@@ -45,7 +45,9 @@ export type GameAction =
   | { readonly type: 'pause'; readonly now: number }
   | { readonly type: 'resume'; readonly now: number }
   /** The player asked for a hint. It needs no time: a hint moves nothing and starts no clock. */
-  | { readonly type: 'hint' };
+  | { readonly type: 'hint' }
+  /** The player let the solver finish the game; its moves arrive as ordinary moves. */
+  | { readonly type: 'assist' };
 
 /** A new game in `ready` status: the clock starts with the first move. */
 export function createGame(board: PuzzleState, mode: GameMode): GameState {
@@ -156,6 +158,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // A paused board is hidden, and a solved one needs no hint.
       return state.status === 'ready' || state.status === 'playing'
         ? { ...state, hints: state.hints + 1, assisted: true }
+        : state;
+    case 'assist':
+      return state.status === 'ready' || state.status === 'playing'
+        ? { ...state, assisted: true }
         : state;
   }
 }
