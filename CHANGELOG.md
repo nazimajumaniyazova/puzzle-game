@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.1.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.0.0...v2.1.0) (2026-12-11)
+
+
+### Features
+
+* **app:** search the optimum in the background and prepare hints ([#99](https://github.com/nazimajumaniyazova/puzzle-game/issues/99)) ([3fa2936](https://github.com/nazimajumaniyazova/puzzle-game/commit/3fa2936047c3bdf7c5a7d883fb037c7c0be9a5c7)), closes [#87](https://github.com/nazimajumaniyazova/puzzle-game/issues/87)
+* **solver:** add a row-by-row constructive solver ([#96](https://github.com/nazimajumaniyazova/puzzle-game/issues/96)) ([9576288](https://github.com/nazimajumaniyazova/puzzle-game/commit/95762885289699e80b46d81fa2956aabd3978b6b)), closes [#85](https://github.com/nazimajumaniyazova/puzzle-game/issues/85)
+* **solver:** add an optimal ida* search ([#95](https://github.com/nazimajumaniyazova/puzzle-game/issues/95)) ([303405a](https://github.com/nazimajumaniyazova/puzzle-game/commit/303405ac53a862f10d700ed935b84791e5b86b2a)), closes [#85](https://github.com/nazimajumaniyazova/puzzle-game/issues/85)
+* **solver:** add manhattan and linear conflict heuristics ([#94](https://github.com/nazimajumaniyazova/puzzle-game/issues/94)) ([52311fe](https://github.com/nazimajumaniyazova/puzzle-game/commit/52311fe63544514eea1a4269c8c319ff8cd3cf1b)), closes [#85](https://github.com/nazimajumaniyazova/puzzle-game/issues/85)
+* **solver:** add pattern databases for 4x4 ([#97](https://github.com/nazimajumaniyazova/puzzle-game/issues/97)) ([dfa6952](https://github.com/nazimajumaniyazova/puzzle-game/commit/dfa695274935d3fd8dd0122bccc22128e892d094)), closes [#85](https://github.com/nazimajumaniyazova/puzzle-game/issues/85)
+* **solver:** run the solver in a lazy web worker ([#98](https://github.com/nazimajumaniyazova/puzzle-game/issues/98)) ([a1a76f5](https://github.com/nazimajumaniyazova/puzzle-game/commit/a1a76f55a7512d4ca709778ce5c9d34ced0d2dea)), closes [#86](https://github.com/nazimajumaniyazova/puzzle-game/issues/86)
+* **ui:** compare a win with the optimum and replay it ([#101](https://github.com/nazimajumaniyazova/puzzle-game/issues/101)) ([ae047fe](https://github.com/nazimajumaniyazova/puzzle-game/commit/ae047fe26a258be61950896f17e4f8c0ca1b6c9a)), closes [#88](https://github.com/nazimajumaniyazova/puzzle-game/issues/88)
+* **ui:** let the solver finish the game for the player ([#102](https://github.com/nazimajumaniyazova/puzzle-game/issues/102)) ([8ffba3d](https://github.com/nazimajumaniyazova/puzzle-game/commit/8ffba3d405577e3d5f5b0ee960f313ef76a99907)), closes [#88](https://github.com/nazimajumaniyazova/puzzle-game/issues/88)
+* **ui:** show hints on the board ([#100](https://github.com/nazimajumaniyazova/puzzle-game/issues/100)) ([3f66ceb](https://github.com/nazimajumaniyazova/puzzle-game/commit/3f66ceb8695d091e0eb42ab91c5ad94dd4b3f0f5)), closes [#87](https://github.com/nazimajumaniyazova/puzzle-game/issues/87)
+
+
+### Documentation
+
+* **repo:** accept option b in adr-0004 ([#93](https://github.com/nazimajumaniyazova/puzzle-game/issues/93)) ([fb0b7a0](https://github.com/nazimajumaniyazova/puzzle-game/commit/fb0b7a050f900900b4d743e595b58f46af1f5033))
+* **repo:** propose adr-0004 on the solver strategy ([#91](https://github.com/nazimajumaniyazova/puzzle-game/issues/91)) ([098dafb](https://github.com/nazimajumaniyazova/puzzle-game/commit/098dafb437be2e3bf606cb5322c12912b5e66e68))
+
 ## [2.0.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v1.5.0...v2.0.0) (2026-12-10)
 
 
