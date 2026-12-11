@@ -110,3 +110,24 @@ test('starts the records over when they are corrupted, and says so', async ({ pa
     'Your best results could not be read, so they start over.',
   );
 });
+
+test('compares the game with the optimum and plays the optimum back', async ({ page }) => {
+  await page.goto(`./?p=${NEAR_SOLVED}`);
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog(page).getByRole('term').nth(2)).toHaveText('Optimum');
+  await expect(result(page, 2)).toHaveText('1');
+  await page.getByRole('button', { name: 'Show optimal solution' }).click();
+  await expect(dialog(page)).toBeHidden();
+  const live = page.locator('.visually-hidden[aria-live="polite"]');
+  await expect(live).toHaveText('Optimal solution, 1 move.');
+  // The replay starts from the starting board, where 8 is still in the corner.
+  await expect(page.getByRole('button', { name: '8, row 3, column 3' })).toBeVisible();
+  await expect(live).toHaveText('End of the optimal solution.');
+  await expect(page.getByRole('button', { name: '8, row 3, column 2' })).toBeVisible();
+});
+
+test('a 4×4 game gets its optimum before the pattern tables are built', async ({ page }) => {
+  await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
+  await page.keyboard.press('ArrowLeft');
+  await expect(result(page, 2)).toHaveText('1');
+});
