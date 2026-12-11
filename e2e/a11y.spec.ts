@@ -53,7 +53,7 @@ test('a screen reader hears moves, undo, the win, pause and a new game', async (
 test('Tab reaches every control and tile, and each shows a focus ring', async ({ page }) => {
   await page.goto('./');
   const reached: { name: string; outline: string }[] = [];
-  for (let i = 0; i < 23; i += 1) {
+  for (let i = 0; i < 24; i += 1) {
     await page.keyboard.press('Tab');
     reached.push(
       await page.evaluate(() => {
@@ -65,18 +65,19 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     );
   }
   const names = reached.map(({ name }) => name);
-  expect(names.slice(0, 8)).toEqual([
+  expect(names.slice(0, 9)).toEqual([
     expect.stringContaining('3×3'),
     'New game',
     'Undo',
     'Redo',
     'Hint',
+    'Solve for me',
     'Pause',
     'Sound',
     expect.stringContaining('System'),
   ]);
   // Then the 15 tiles, named by number and place.
-  expect(names.slice(8).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
+  expect(names.slice(9).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
   expect(reached.every(({ outline }) => outline === 'solid')).toBe(true);
 });
 

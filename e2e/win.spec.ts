@@ -52,7 +52,7 @@ test('shows the result, and focus goes back to the board on close', async ({ pag
   await page.keyboard.press('ArrowLeft');
   await expect(result(page, 0)).toHaveText('0:00');
   await expect(result(page, 1)).toHaveText('1');
-  await expect(dialog(page)).toContainText('Games from a puzzle link or with hints');
+  await expect(dialog(page)).toContainText('Games from a puzzle link, or with hints');
   await expect(page.getByRole('button', { name: 'Play again' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();

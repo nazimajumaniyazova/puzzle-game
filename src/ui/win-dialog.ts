@@ -116,7 +116,7 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       moves.textContent = withBest(String(count), result.newMoves, bestMoves);
       note.textContent = counted
         ? ''
-        : 'Games from a puzzle link or with hints do not set records.';
+        : 'Games from a puzzle link, or with hints or Solve for me, do not set records.';
       note.hidden = counted;
       element.showModal();
     },

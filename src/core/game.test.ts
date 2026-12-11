@@ -170,6 +170,31 @@ describe('hint', () => {
   });
 });
 
+describe('assist', () => {
+  const ready = createGame(TWO_FROM_SOLVED, 'classic');
+  const playing = gameReducer(ready, { type: 'slide', direction: 'left', now: 1000 });
+
+  it('marks the game assisted without counting a hint, before the first move and while playing', () => {
+    expect(gameReducer(ready, { type: 'assist' })).toEqual({ ...ready, assisted: true });
+    expect(gameReducer(playing, { type: 'assist' })).toEqual({ ...playing, assisted: true });
+  });
+
+  it('is ignored while paused and after the win', () => {
+    const paused = gameReducer(playing, { type: 'pause', now: 2000 });
+    expect(gameReducer(paused, { type: 'assist' })).toBe(paused);
+    const solved = gameReducer(ready, { type: 'move', tile: 8, now: 1000 });
+    expect(gameReducer(solved, { type: 'assist' })).toBe(solved);
+  });
+
+  it('is forgotten by a new game', () => {
+    const assisted = gameReducer(playing, { type: 'assist' });
+    const fresh = createShuffled(3, 3, createRng('assist'));
+    expect(
+      gameReducer(assisted, { type: 'newGame', board: fresh, mode: 'classic', now: 2000 }),
+    ).toMatchObject({ assisted: false });
+  });
+});
+
 // Old problem 8: the 2022 game copied its new-game logic into three places. Here every new game,
 // whatever the mode, is one action that resets everything.
 describe('newGame', () => {

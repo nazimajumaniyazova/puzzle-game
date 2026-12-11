@@ -17,6 +17,7 @@ export interface HeaderActions {
   undo(): void;
   redo(): void;
   hint(): void;
+  solve(): void;
   togglePause(): void;
   toggleSound(): void;
   setTheme(theme: Theme): void;
@@ -106,6 +107,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const hint = button('Hint', () => {
     actions.hint();
   });
+  const solve = button('Solve for me', () => {
+    actions.solve();
+  });
   const pause = button('Pause', () => {
     actions.togglePause();
   });
@@ -130,7 +134,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
   themeLabel.append(theme);
 
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, undo, redo, hint, pause, sound, themeLabel);
+  controls.append(sizeLabel, newGame, undo, redo, hint, solve, pause, sound, themeLabel);
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
@@ -152,7 +156,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
       const playing = state.status === 'playing';
       setDisabled(undo, !playing || state.past.length === 0);
       setDisabled(redo, !playing || state.future.length === 0);
-      setDisabled(hint, !playing && state.status !== 'ready');
+      // Help applies before the first move and while playing, like a move does.
+      const helps = playing || state.status === 'ready';
+      setDisabled(hint, !helps);
+      setDisabled(solve, !helps);
       pause.textContent = state.status === 'paused' ? 'Resume' : 'Pause';
       setDisabled(pause, !playing && state.status !== 'paused');
     },

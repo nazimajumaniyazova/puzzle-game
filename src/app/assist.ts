@@ -18,6 +18,12 @@ interface Hint {
   readonly optimal: boolean;
 }
 
+/** The moves that finish a game from its current board. */
+interface Solution {
+  readonly moves: readonly Tile[];
+  readonly optimal: boolean;
+}
+
 interface Assistant {
   /** Called with every new game state. */
   observe(game: GameState): void;
@@ -26,6 +32,8 @@ interface Assistant {
    * may have changed by the time it resolves; the caller checks.
    */
   hint(game: GameState): Promise<Hint | undefined>;
+  /** Every move from the game's board to the goal, with the same sources and checks as a hint. */
+  solution(game: GameState): Promise<Solution | undefined>;
   /** The shortest solution from the game's starting board, once the background search ends. */
   optimum(game: GameState): Promise<readonly Tile[] | undefined>;
 }
@@ -40,28 +48,41 @@ interface Path {
 const sameBoard = (a: PuzzleState, b: PuzzleState): boolean =>
   a.tiles.every((tile, cell) => tile === b.tiles[cell]);
 
-/** The move `path` makes from `board`, if the path passes through it. */
-function nextOnPath(path: Path | undefined, board: PuzzleState): Hint | undefined {
+/** The moves `path` still makes from `board`, if the path passes through it. */
+function restOfPath(path: Path | undefined, board: PuzzleState): Solution | undefined {
   if (path === undefined) return undefined;
   let current = path.from;
-  for (const tile of path.moves) {
-    if (sameBoard(current, board)) return { tile, optimal: path.optimal };
+  for (const [index, tile] of path.moves.entries()) {
+    if (sameBoard(current, board)) return { moves: path.moves.slice(index), optimal: path.optimal };
     current = move(current, tile);
   }
   return undefined;
 }
 
 /**
- * Hints and the optimum for the game on screen. Once a game is played, the optimum for its
- * starting board is searched in the background; a hint on a board along a known solution (that
- * optimum or the last hint's solution) is answered at once, and any other board is sent to the
- * worker. A subpath of a shortest solution is itself shortest, so "optimal" carries over.
+ * Hints, solutions and the optimum for the game on screen. Once a game is played, the optimum for
+ * its starting board is searched in the background. A hint or a solution on a board along a known
+ * path (that optimum or the last solution from the worker) is answered at once, and any other board
+ * is sent to the worker. A subpath of a shortest solution is itself shortest, so "optimal" carries
+ * over.
  */
 export function createAssistant(solver: Pick<SolverClient, 'solve'>): Assistant {
   let optimumFor: PuzzleState | undefined;
   let optimum: Path | undefined;
   let optimumSearch: Promise<Path | undefined> = Promise.resolve(undefined);
   let last: Path | undefined;
+
+  const solution = async (game: GameState): Promise<Solution | undefined> => {
+    const known = restOfPath(optimum, game.board) ?? restOfPath(last, game.board);
+    if (known !== undefined) return known;
+    const answer = await solver.solve(game.board, {
+      budgetMs: HINT_BUDGET_MS,
+      waitForTables: false,
+    });
+    if (answer.status !== 'solved') return undefined;
+    last = { from: game.board, moves: answer.moves, optimal: answer.optimal };
+    return { moves: answer.moves, optimal: answer.optimal };
+  };
 
   return {
     observe(game) {
@@ -82,18 +103,14 @@ export function createAssistant(solver: Pick<SolverClient, 'solve'>): Assistant 
     },
 
     async hint(game) {
-      const known = nextOnPath(optimum, game.board) ?? nextOnPath(last, game.board);
-      if (known !== undefined) return known;
-      const answer = await solver.solve(game.board, {
-        budgetMs: HINT_BUDGET_MS,
-        waitForTables: false,
-      });
-      if (answer.status !== 'solved') return undefined;
-      const [tile] = answer.moves;
-      if (tile === undefined) return undefined;
-      last = { from: game.board, moves: answer.moves, optimal: answer.optimal };
-      return { tile, optimal: answer.optimal };
+      const found = await solution(game);
+      const tile = found?.moves[0];
+      return found === undefined || tile === undefined
+        ? undefined
+        : { tile, optimal: found.optimal };
     },
+
+    solution,
 
     async optimum(game) {
       const found = await optimumSearch;

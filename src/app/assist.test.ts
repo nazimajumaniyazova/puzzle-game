@@ -150,4 +150,35 @@ describe('createAssistant', () => {
     const other = played(createGame({ ...START }, 'classic'), 13);
     await expect(assistant.optimum(other)).resolves.toBeUndefined();
   });
+
+  it('gives the rest of a known solution from a board along it', async () => {
+    const solver = fakeSolver();
+    const assistant = createAssistant(solver);
+    const game = played(createGame(START, 'classic'), 13);
+    assistant.observe(game);
+    solver.requests[0]?.reply({ status: 'solved', moves: OPTIMUM, optimal: true });
+    await Promise.resolve();
+    await expect(assistant.solution(game)).resolves.toEqual({ moves: [14, 15], optimal: true });
+    expect(solver.requests).toHaveLength(1);
+  });
+
+  it('asks the worker for a solution off the known paths, and later hints follow it', async () => {
+    const solver = fakeSolver();
+    const assistant = createAssistant(solver);
+    const game = played(createGame(START, 'classic'), 9);
+    const solution = assistant.solution(game);
+    expect(solver.requests.at(-1)).toMatchObject({ state: game.board, budgetMs: HINT_BUDGET_MS });
+    solver.requests.at(-1)?.reply({ status: 'solved', moves: [9, 13, 14, 15], optimal: false });
+    await expect(solution).resolves.toEqual({ moves: [9, 13, 14, 15], optimal: false });
+    const asked = solver.requests.length;
+    await expect(assistant.hint(game)).resolves.toEqual({ tile: 9, optimal: false });
+    expect(solver.requests).toHaveLength(asked);
+  });
+
+  it('gives no solution when the worker cannot answer', async () => {
+    const solver = fakeSolver();
+    const solution = createAssistant(solver).solution(createGame(START, 'classic'));
+    solver.requests[0]?.reply({ status: 'unavailable' });
+    await expect(solution).resolves.toBeUndefined();
+  });
 });
