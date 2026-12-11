@@ -2,6 +2,7 @@ import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
 import { loadSettings, saveSettings } from './app/settings';
+import { createSolverClient } from './app/solver';
 import { createStore } from './app/store';
 import type { GameState, Records } from './core/index';
 import {
@@ -100,6 +101,7 @@ const winDialog = createWinDialog({
   },
 });
 const live = createLiveRegion();
+const solver = createSolverClient();
 app.append(header.element, board.element, live.element, winDialog.element);
 
 const loadedRecords = loadRecords();
@@ -138,6 +140,9 @@ store.subscribe((next, prev) => {
     header.showSound(soundState());
     header.showNotice('Sound is not available in this browser.');
   }
+  // The first move of a 4×4 game starts the worker building its tables (ADR-0004): early enough
+  // for the first hint, and a visitor who only looks at the page does not pay for it.
+  if (isMove(prev, next) && next.board.rows === 4 && next.board.cols === 4) solver.buildTables();
   if (next.board === prev.board) return;
   const landed = board.render(next.board);
   if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);

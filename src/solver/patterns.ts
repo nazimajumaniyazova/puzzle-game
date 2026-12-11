@@ -59,7 +59,11 @@ function push(queue: Queue, value: number): void {
  * moves start the next layer. A state is packed into one number: the table index, plus the blank
  * as the top digit.
  */
-function buildTable(rows: number, cols: number, group: readonly Tile[]): Uint8Array {
+function* buildTable(
+  rows: number,
+  cols: number,
+  group: readonly Tile[],
+): Generator<void, Uint8Array> {
   const size = rows * cols;
   const count = group.length;
   const neighbors = neighborTable(rows, cols);
@@ -125,26 +129,43 @@ function buildTable(rows: number, cols: number, group: readonly Tile[]): Uint8Ar
     }
     [layer, next] = [next, layer];
     next.length = 0;
+    yield;
   }
   return table;
 }
 
 /**
- * Builds the tables for `groups` on a `rows`×`cols` board. The groups must split the tiles
- * 1..rows·cols−1 between them: the search relies on an estimate of zero meaning solved. On 4×4
- * with five tiles a group this takes a few seconds and up to 45 MB while it runs, so the worker
- * builds the tables once, on first use.
+ * Builds the tables for `groups` on a `rows`×`cols` board, pausing after each layer of each
+ * breadth-first search, so the worker can answer requests in between. The groups must split the
+ * tiles 1..rows·cols−1 between them: the search relies on an estimate of zero meaning solved. On
+ * 4×4 with five tiles a group this takes a few seconds in about 70 steps, and up to 45 MB while it
+ * runs.
  */
+export function* patternDatabaseSteps(
+  rows: number,
+  cols: number,
+  groups: readonly (readonly Tile[])[],
+): Generator<void, PatternDatabase> {
+  const tiles = groups.flat().sort((a, b) => a - b);
+  if (tiles.length !== rows * cols - 1 || tiles.some((tile, i) => tile !== i + 1)) {
+    throw new Error('Pattern groups must split the tiles between them');
+  }
+  const tables: Uint8Array[] = [];
+  for (const group of groups) tables.push(yield* buildTable(rows, cols, group));
+  return { rows, cols, groups, tables };
+}
+
+/** `patternDatabaseSteps` run to the end at once. */
 export function buildPatternDatabase(
   rows: number,
   cols: number,
   groups: readonly (readonly Tile[])[],
 ): PatternDatabase {
-  const tiles = groups.flat().sort((a, b) => a - b);
-  if (tiles.length !== rows * cols - 1 || tiles.some((tile, i) => tile !== i + 1)) {
-    throw new Error('Pattern groups must split the tiles between them');
+  const steps = patternDatabaseSteps(rows, cols, groups);
+  for (;;) {
+    const step = steps.next();
+    if (step.done === true) return step.value;
   }
-  return { rows, cols, groups, tables: groups.map((group) => buildTable(rows, cols, group)) };
 }
 
 /** The index of a group's table entry; `cellOf[tile]` is a tile's cell. */

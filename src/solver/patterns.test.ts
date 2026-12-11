@@ -12,7 +12,12 @@ import {
 } from '../core/index';
 import { solveOptimal } from './ida';
 import type { PatternDatabase } from './patterns';
-import { buildPatternDatabase, FOUR_BY_FOUR_GROUPS, patternEstimate } from './patterns';
+import {
+  buildPatternDatabase,
+  FOUR_BY_FOUR_GROUPS,
+  patternDatabaseSteps,
+  patternEstimate,
+} from './patterns';
 
 const benchmark = (n: string): PuzzleState => createShuffled(4, 4, createRng(`bench-4x4-${n}`));
 
@@ -37,6 +42,19 @@ describe('buildPatternDatabase', () => {
         [2, 3],
       ]),
     ).toThrow();
+  });
+
+  it('can run one layer at a time, so the worker can answer requests between layers', () => {
+    const groups = [
+      [1, 2, 3, 4],
+      [5, 6, 7, 8],
+    ];
+    const steps = patternDatabaseSteps(3, 3, groups);
+    let layers = 0;
+    let step = steps.next();
+    for (; !step.done; step = steps.next()) layers++;
+    expect(layers).toBeGreaterThan(10);
+    expect(step.value).toEqual(buildPatternDatabase(3, 3, groups));
   });
 });
 

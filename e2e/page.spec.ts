@@ -82,3 +82,16 @@ test('a whole game breaks no rule of the policy', async ({ page }) => {
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-csp-violations');
 });
+
+test('the solver worker starts with the first move of a 4×4 game, not with the page', async ({
+  page,
+}) => {
+  const workers: string[] = [];
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.goto(NEAR_SOLVED);
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  expect(workers).toEqual([]);
+  const started = page.waitForEvent('worker');
+  await page.keyboard.press('ArrowRight');
+  expect((await started).url()).toMatch(/\/assets\/worker-[\w-]+\.js$/);
+});
