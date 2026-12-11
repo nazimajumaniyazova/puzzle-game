@@ -1,3 +1,4 @@
+import { createAssistant } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
@@ -101,7 +102,7 @@ const winDialog = createWinDialog({
   },
 });
 const live = createLiveRegion();
-const solver = createSolverClient();
+const assistant = createAssistant(createSolverClient());
 app.append(header.element, board.element, live.element, winDialog.element);
 
 const loadedRecords = loadRecords();
@@ -130,6 +131,7 @@ const show = (state: GameState): void => {
   board.element.inert = paused;
 };
 show(store.getState());
+assistant.observe(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
   show(next);
@@ -140,9 +142,9 @@ store.subscribe((next, prev) => {
     header.showSound(soundState());
     header.showNotice('Sound is not available in this browser.');
   }
-  // The first move of a 4×4 game starts the worker building its tables (ADR-0004): early enough
-  // for the first hint, and a visitor who only looks at the page does not pay for it.
-  if (isMove(prev, next) && next.board.rows === 4 && next.board.cols === 4) solver.buildTables();
+  // Once a game is played, its optimum is searched in the background; on 4×4 that also starts the
+  // worker building its tables (ADR-0004). A visitor who only looks at the page pays for nothing.
+  assistant.observe(next);
   if (next.board === prev.board) return;
   const landed = board.render(next.board);
   if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);

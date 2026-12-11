@@ -17,9 +17,9 @@ interface GameFields {
   readonly moves: number;
   /** Play time before the current run of the clock; see `elapsedMs`. */
   readonly accumulatedMs: number;
-  /** Hints used; stage 4. Part of the state now so saved games keep their shape. */
+  /** Hints asked for in this game. */
   readonly hints: number;
-  /** True once a hint or the solver was used; such games do not count as records (stage 4). */
+  /** True once a hint or the solver was used; such games do not count as records. */
   readonly assisted: boolean;
 }
 
@@ -43,7 +43,9 @@ export type GameAction =
   | { readonly type: 'undo'; readonly now: number }
   | { readonly type: 'redo'; readonly now: number }
   | { readonly type: 'pause'; readonly now: number }
-  | { readonly type: 'resume'; readonly now: number };
+  | { readonly type: 'resume'; readonly now: number }
+  /** The player asked for a hint. It needs no time: a hint moves nothing and starts no clock. */
+  | { readonly type: 'hint' };
 
 /** A new game in `ready` status: the clock starts with the first move. */
 export function createGame(board: PuzzleState, mode: GameMode): GameState {
@@ -149,6 +151,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'resume':
       return state.status === 'paused'
         ? { ...fieldsOf(state), status: 'playing', resumedAt: action.now }
+        : state;
+    case 'hint':
+      // A paused board is hidden, and a solved one needs no hint.
+      return state.status === 'ready' || state.status === 'playing'
+        ? { ...state, hints: state.hints + 1, assisted: true }
         : state;
   }
 }

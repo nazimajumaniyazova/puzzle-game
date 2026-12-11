@@ -25,6 +25,7 @@ interface Model {
   boards: PuzzleState[];
   cursor: number;
   moves: number;
+  hints: number;
   status: GameState['status'];
 }
 
@@ -78,6 +79,8 @@ abstract class GameCommand implements fc.Command<Model, Real> {
     const { state } = real;
     expect(state.board).toEqual(current(model));
     expect(state.moves).toBe(model.moves);
+    expect(state.hints).toBe(model.hints);
+    expect(state.assisted).toBe(model.hints > 0);
     expect(state.status).toBe(model.status);
     expect(isValid(state.board) && isSolvable(state.board)).toBe(true);
     expect(state.status === 'solved').toBe(isSolved(state.board));
@@ -179,12 +182,24 @@ class Resume extends GameCommand {
   }
 }
 
+class Hint extends GameCommand {
+  update(model: Model): void {
+    if (model.status === 'ready' || model.status === 'playing') model.hints++;
+  }
+  action(): GameAction {
+    return { type: 'hint' };
+  }
+  toString(): string {
+    return 'hint';
+  }
+}
+
 class NewGame extends GameCommand {
   constructor(readonly board: PuzzleState) {
     super();
   }
   update(model: Model): void {
-    Object.assign(model, { boards: [this.board], cursor: 0, moves: 0, status: 'ready' });
+    Object.assign(model, { boards: [this.board], cursor: 0, moves: 0, hints: 0, status: 'ready' });
   }
   action(now: number): GameAction {
     return { type: 'newGame', board: this.board, mode: 'classic', now };
@@ -207,6 +222,7 @@ const commands = fc.commands(
     fc.constant(new Redo()),
     fc.constant(new Pause()),
     fc.constant(new Resume()),
+    fc.constant(new Hint()),
     board.map((start) => new NewGame(start)),
   ],
   { maxCommands: 60 },
@@ -216,6 +232,7 @@ const initialModel = (start: PuzzleState): Model => ({
   boards: [start],
   cursor: 0,
   moves: 0,
+  hints: 0,
   status: 'ready',
 });
 

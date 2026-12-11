@@ -2,10 +2,11 @@ import type { PuzzleState } from '../core/index';
 import type { Solution, SolverRequest, SolverResponse } from '../solver/protocol';
 
 /**
- * What a request ends with: the worker's solution, `stale` when a newer request or a cancel
- * replaced it, or `unavailable` when the worker cannot run in this browser.
+ * What a request ends with: the worker's solution, `stale` when it was cancelled, or
+ * `unavailable` when the worker cannot run in this browser.
  */
-type SolverAnswer = Solution | { readonly status: 'stale' } | { readonly status: 'unavailable' };
+export type SolverAnswer =
+  Solution | { readonly status: 'stale' } | { readonly status: 'unavailable' };
 
 export interface WorkerEvents {
   readonly answer: (response: SolverResponse) => void;
@@ -18,12 +19,16 @@ interface WorkerHandle {
   terminate(): void;
 }
 
-interface SolverClient {
-  /** Starts the worker building the 4×4 tables, if this worker has not been asked yet. */
-  buildTables(): void;
-  /** Solves `state`, giving the optimal search `budgetMs`. */
-  solve(state: PuzzleState, budgetMs: number): Promise<SolverAnswer>;
-  /** Stops a running search by ending the worker; an idle worker keeps its tables. */
+interface SolveOptions {
+  /** Time for the optimal search before the constructive solver answers. */
+  readonly budgetMs: number;
+  /** On 4×4, wait for the pattern tables first: for answers nobody is waiting for. */
+  readonly waitForTables: boolean;
+}
+
+export interface SolverClient {
+  solve(state: PuzzleState, options: SolveOptions): Promise<SolverAnswer>;
+  /** Stops running searches by ending the worker; an idle worker keeps its tables. */
   cancel(): void;
 }
 
@@ -48,60 +53,52 @@ const spawnWorker = (events: WorkerEvents): WorkerHandle => {
 };
 
 /**
- * The page's side of the solver worker. The worker starts on first use, not with the page. Only
- * the latest request is answered: the worker handles messages one at a time, so an older
- * request's answer can arrive after a newer request was sent, and its id gives it away.
+ * The page's side of the solver worker. The worker starts with the first request, not with the
+ * page. Each request has an id, and its answer settles only that request; answers to requests
+ * that were cancelled are dropped. Whether an answer still fits the board on screen is for the
+ * caller to check.
  */
 export function createSolverClient(spawn = spawnWorker): SolverClient {
   let worker: WorkerHandle | undefined;
-  let tablesAsked = false;
   let failed = false;
   let lastId = 0;
-  let pending:
-    { readonly id: number; readonly resolve: (answer: SolverAnswer) => void } | undefined;
+  const pending = new Map<number, (answer: SolverAnswer) => void>();
 
-  const settle = (answer: SolverAnswer): void => {
-    const request = pending;
-    pending = undefined;
-    request?.resolve(answer);
+  const settleAll = (answer: SolverAnswer): void => {
+    for (const resolve of pending.values()) resolve(answer);
+    pending.clear();
   };
   const stop = (): void => {
     worker?.terminate();
     worker = undefined;
-    tablesAsked = false;
   };
   const start = (): WorkerHandle =>
     (worker ??= spawn({
-      answer(response) {
-        if (response.id === pending?.id) settle(response.solution);
+      answer({ id, solution }) {
+        pending.get(id)?.(solution);
+        pending.delete(id);
       },
       fail() {
         failed = true;
         stop();
-        settle({ status: 'unavailable' });
+        settleAll({ status: 'unavailable' });
       },
     }));
 
   return {
-    buildTables() {
-      if (failed || tablesAsked) return;
-      tablesAsked = true;
-      start().post({ type: 'buildTables' });
-    },
-    solve(state, budgetMs) {
+    solve(state, { budgetMs, waitForTables }) {
       if (failed) return Promise.resolve({ status: 'unavailable' });
-      settle({ status: 'stale' });
       const id = ++lastId;
       const answer = new Promise<SolverAnswer>((resolve) => {
-        pending = { id, resolve };
+        pending.set(id, resolve);
       });
-      start().post({ type: 'solve', id, state, budgetMs });
+      start().post({ type: 'solve', id, state, budgetMs, waitForTables });
       return answer;
     },
     cancel() {
-      if (pending === undefined) return;
+      if (pending.size === 0) return;
       stop();
-      settle({ status: 'stale' });
+      settleAll({ status: 'stale' });
     },
   };
 }

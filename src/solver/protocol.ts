@@ -10,20 +10,21 @@ export type Solution =
     }
   | { readonly status: 'unsolvable' };
 
-/** Messages from the page to the solver worker. */
-export type SolverRequest =
-  /** Start building the 4×4 tables now, so they are ready before the first hint. */
-  | { readonly type: 'buildTables' }
+/**
+ * Messages from the page to the solver worker: solve `state`, giving the optimal search
+ * `budgetMs`, then let the constructive solver answer. `id` comes back with the answer.
+ */
+export interface SolverRequest {
+  readonly type: 'solve';
+  readonly id: number;
+  readonly state: PuzzleState;
+  readonly budgetMs: number;
   /**
-   * Solve `state`. The optimal search gets `budgetMs`, then the constructive solver answers.
-   * `id` comes back with the answer, so the page can tell an answer to an old request.
+   * On 4×4, wait until the pattern tables are built before searching. For the optimum of the
+   * starting board, which nobody waits for; a hint answers at once with what the worker has.
    */
-  | {
-      readonly type: 'solve';
-      readonly id: number;
-      readonly state: PuzzleState;
-      readonly budgetMs: number;
-    };
+  readonly waitForTables: boolean;
+}
 
 /** Messages from the solver worker to the page: one for each `solve` request. */
 export interface SolverResponse {
