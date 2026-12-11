@@ -2,6 +2,7 @@ import { createAssistant } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
+import { replay } from './app/replay';
 import { loadSettings, saveSettings } from './app/settings';
 import { createSolverClient } from './app/solver';
 import { createStore } from './app/store';
@@ -99,6 +100,9 @@ const winDialog = createWinDialog({
     const size = store.getState().board.rows;
     store.dispatch({ type: 'newGame', board: shuffled(size), mode: 'classic', now: now() });
   },
+  showSolution() {
+    playOptimum();
+  },
   closed() {
     // The browser returns focus to where it was before the dialog, which is nowhere after a click
     // in some browsers; the board is where the player goes on.
@@ -124,8 +128,34 @@ const celebrate = (game: GameState, landed: Promise<void>): void => {
   void landed.then(() => {
     if (store.getState() !== game) return;
     winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result });
+    // After show(), which clears the last game's optimum: this one may already be known.
+    return assistant.optimum(game).then((moves) => {
+      if (moves !== undefined && store.getState() === game) winDialog.showOptimum(moves.length);
+    });
   });
 };
+
+/** The pause between moves of a replay: long enough to follow, short enough for 60 moves. */
+const REPLAY_PAUSE_MS = 250;
+let replaying: { readonly stop: () => void } | undefined;
+
+/** Plays the optimal solution from the starting board; the game itself stays solved. */
+function playOptimum(): void {
+  const game = store.getState();
+  void assistant.optimum(game).then((moves) => {
+    if (moves === undefined || store.getState() !== game) return;
+    replaying?.stop();
+    live.say(`Optimal solution, ${String(moves.length)} ${moves.length === 1 ? 'move' : 'moves'}.`);
+    const playback = replay(game.start, moves, {
+      show: (next) => board.render(next),
+      wait: () => new Promise((resolve) => setTimeout(resolve, REPLAY_PAUSE_MS)),
+    });
+    replaying = playback;
+    void playback.finished.then((done) => {
+      if (done) live.say('End of the optimal solution.');
+    });
+  });
+}
 
 const show = (state: GameState): void => {
   header.render(state);
@@ -168,6 +198,8 @@ store.subscribe((next, prev) => {
   // Once a game is played, its optimum is searched in the background; on 4×4 that also starts the
   // worker building its tables (ADR-0004). A visitor who only looks at the page pays for nothing.
   assistant.observe(next);
+  // Any new board, such as a new game, ends a replay before it draws again.
+  if (next.board !== prev.board) replaying?.stop();
   // A hint is about one board; any move, a new game or a pause ends it.
   if (next.board !== prev.board || next.status === 'paused') {
     board.showHint(undefined);

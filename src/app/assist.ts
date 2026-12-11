@@ -26,6 +26,8 @@ interface Assistant {
    * may have changed by the time it resolves; the caller checks.
    */
   hint(game: GameState): Promise<Hint | undefined>;
+  /** The shortest solution from the game's starting board, once the background search ends. */
+  optimum(game: GameState): Promise<readonly Tile[] | undefined>;
 }
 
 /** A solution from a board, which also answers every board met along it. */
@@ -58,6 +60,7 @@ function nextOnPath(path: Path | undefined, board: PuzzleState): Hint | undefine
 export function createAssistant(solver: Pick<SolverClient, 'solve'>): Assistant {
   let optimumFor: PuzzleState | undefined;
   let optimum: Path | undefined;
+  let optimumSearch: Promise<Path | undefined> = Promise.resolve(undefined);
   let last: Path | undefined;
 
   return {
@@ -68,11 +71,13 @@ export function createAssistant(solver: Pick<SolverClient, 'solve'>): Assistant 
       optimum = undefined;
       last = undefined;
       if (start.rows * start.cols > MAX_OPTIMAL_CELLS) return;
-      void solver
+      optimumSearch = solver
         .solve(start, { budgetMs: OPTIMUM_BUDGET_MS, waitForTables: true })
         .then((answer) => {
-          if (optimumFor !== start || answer.status !== 'solved' || !answer.optimal) return;
-          optimum = { from: start, moves: answer.moves, optimal: true };
+          if (answer.status !== 'solved' || !answer.optimal) return undefined;
+          const found = { from: start, moves: answer.moves, optimal: true };
+          if (optimumFor === start) optimum = found;
+          return found;
         });
     },
 
@@ -88,6 +93,11 @@ export function createAssistant(solver: Pick<SolverClient, 'solve'>): Assistant 
       if (tile === undefined) return undefined;
       last = { from: game.board, moves: answer.moves, optimal: answer.optimal };
       return { tile, optimal: answer.optimal };
+    },
+
+    async optimum(game) {
+      const found = await optimumSearch;
+      return found?.from === game.start ? found.moves : undefined;
     },
   };
 }

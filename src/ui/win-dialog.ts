@@ -9,6 +9,8 @@ interface WinSummary {
 
 export interface WinDialogActions {
   playAgain(): void;
+  /** Plays the optimal solution back on the board, from the starting board. */
+  showSolution(): void;
   /** Called however the dialog closes, so the page can put focus back on the board. */
   closed(): void;
 }
@@ -16,6 +18,11 @@ export interface WinDialogActions {
 export interface WinDialogView {
   readonly element: HTMLDialogElement;
   show(summary: WinSummary): void;
+  /**
+   * Adds the optimum, which may arrive after the dialog opened: the background search can still
+   * be running when the player wins.
+   */
+  showOptimum(moves: number): void;
 }
 
 /** "1:23", then the best on this size: either this game set it, or what it is. */
@@ -41,15 +48,16 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
 
   const list = document.createElement('dl');
   list.className = 'results';
-  const row = (label: string): HTMLElement => {
+  const row = (label: string): readonly [HTMLElement, HTMLElement] => {
     const term = document.createElement('dt');
     term.textContent = label;
     const value = document.createElement('dd');
     list.append(term, value);
-    return value;
+    return [term, value];
   };
-  const time = row('Time');
-  const moves = row('Moves');
+  const [, time] = row('Time');
+  const [, moves] = row('Moves');
+  const [optimumTerm, optimum] = row('Optimum');
 
   const note = document.createElement('p');
   note.className = 'dialog-note';
@@ -64,6 +72,15 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
     actions.playAgain();
   });
 
+  const solution = document.createElement('button');
+  solution.type = 'button';
+  solution.className = 'button';
+  solution.textContent = 'Show optimal solution';
+  solution.addEventListener('click', () => {
+    element.close();
+    actions.showSolution();
+  });
+
   // A form with method="dialog" closes the dialog on submit, like Escape does.
   const form = document.createElement('form');
   form.method = 'dialog';
@@ -71,16 +88,25 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   const close = document.createElement('button');
   close.className = 'button';
   close.textContent = 'Close';
-  form.append(again, close);
+  form.append(again, solution, close);
 
   element.append(title, list, note, form);
   element.addEventListener('close', () => {
     actions.closed();
   });
 
+  const setOptimum = (count: number | undefined): void => {
+    optimum.textContent = count === undefined ? '' : String(count);
+    optimumTerm.hidden = count === undefined;
+    optimum.hidden = count === undefined;
+    solution.hidden = count === undefined;
+  };
+
   return {
     element,
+    showOptimum: setOptimum,
     show({ timeMs, moves: count, result }) {
+      setOptimum(undefined);
       const { counted } = result;
       // A game that does not count is not compared with the records either.
       const best = counted ? result.best : undefined;

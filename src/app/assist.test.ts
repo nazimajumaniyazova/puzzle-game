@@ -129,4 +129,25 @@ describe('createAssistant', () => {
     // The new game has its own request for the optimum, and the hint asks the worker.
     expect(solver.requests).toHaveLength(3);
   });
+
+  it('gives the optimum of the starting board once it is known', async () => {
+    const solver = fakeSolver();
+    const assistant = createAssistant(solver);
+    const game = played(createGame(START, 'classic'), 13);
+    assistant.observe(game);
+    const optimum = assistant.optimum(game);
+    solver.requests[0]?.reply({ status: 'solved', moves: OPTIMUM, optimal: true });
+    await expect(optimum).resolves.toEqual(OPTIMUM);
+  });
+
+  it('gives no optimum when the search only found a strategy solution, or for another game', async () => {
+    const solver = fakeSolver();
+    const assistant = createAssistant(solver);
+    const game = played(createGame(START, 'classic'), 13);
+    assistant.observe(game);
+    solver.requests[0]?.reply({ status: 'solved', moves: [13, 14, 15], optimal: false });
+    await expect(assistant.optimum(game)).resolves.toBeUndefined();
+    const other = played(createGame({ ...START }, 'classic'), 13);
+    await expect(assistant.optimum(other)).resolves.toBeUndefined();
+  });
 });
