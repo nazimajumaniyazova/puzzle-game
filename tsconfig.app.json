@@ -9,6 +9,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client"]
   },
-  "include": ["src/core", "src/ui", "src/app", "src/main.ts"],
+  // The page talks to the solver only through the worker, so it needs just the protocol types.
+  "include": ["src/core", "src/ui", "src/app", "src/main.ts", "src/solver/protocol.ts"],
   "exclude": ["src/**/*.test.ts", "src/**/*.bench.ts"]
 }
