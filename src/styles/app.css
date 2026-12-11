@@ -91,8 +91,14 @@ body {
   outline-offset: var(--focus-width);
 }
 
-.notice {
+.notice,
+.hint {
   margin: 0;
+}
+
+/* The line is kept when empty, so a hint does not push the board down under the player's finger. */
+.hint {
+  min-block-size: 1lh;
 }
 
 /* Read by screen readers, invisible on screen; display: none would hide it from them too. */
@@ -139,6 +145,11 @@ body {
 
 .tile[aria-disabled='true'] {
   cursor: default;
+}
+
+/* Inside the tile, so it shows next to the focus outline instead of hiding it. */
+.tile.is-hinted {
+  box-shadow: inset 0 0 0 var(--hint-width) var(--color-hint);
 }
 
 /* Above its neighbors, so the outline is not hidden under the next tile. */

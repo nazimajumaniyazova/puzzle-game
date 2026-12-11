@@ -1,7 +1,7 @@
 /**
  * DOM layer: rendering, animation, input, dialogs and sound.
  */
-export { announce, createLiveRegion } from './announce';
+export { announce, createLiveRegion, describeHint } from './announce';
 export type { BoardView } from './board';
 export { createBoardView } from './board';
 export type { HeaderActions, HeaderView, SoundState } from './header';

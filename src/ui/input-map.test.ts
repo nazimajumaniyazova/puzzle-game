@@ -37,6 +37,8 @@ describe('keyCommand', () => {
     ['Ctrl+Shift+Z', key('Z', { ctrlKey: true, shiftKey: true }), 'redo'],
     ['Cmd+Shift+Z', key('z', { metaKey: true, shiftKey: true }), 'redo'],
     ['Ctrl+Y', key('y', { ctrlKey: true }), 'redo'],
+    ['H', key('h'), 'hint'],
+    ['Shift+H', key('H', { shiftKey: true }), 'hint'],
   ] as const)('%s is %s', (_, event, type) => {
     expect(keyCommand(event)).toEqual({ type });
   });
@@ -49,6 +51,7 @@ describe('keyCommand', () => {
     ['Z alone', key('z')],
     ['Enter', key('Enter')],
     ['Alt+Ctrl+Z', key('z', { ctrlKey: true, altKey: true })],
+    ['Ctrl+H', key('h', { ctrlKey: true })],
   ])('ignores %s', (_, event) => {
     expect(keyCommand(event)).toBeNull();
   });

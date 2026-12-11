@@ -24,6 +24,7 @@ import {
   createLiveRegion,
   createSound,
   createWinDialog,
+  describeHint,
   isMove,
 } from './ui/index';
 
@@ -69,6 +70,9 @@ const header = createHeader({
   },
   redo() {
     store.dispatch({ type: 'redo', now: now() });
+  },
+  hint() {
+    askHint();
   },
   togglePause() {
     const type = store.getState().status === 'paused' ? 'resume' : 'pause';
@@ -130,6 +134,25 @@ const show = (state: GameState): void => {
   // A paused board takes no moves, so it leaves the tab order and the accessibility tree too.
   board.element.inert = paused;
 };
+/**
+ * Counts a hint, then shows it when the assistant has one. The worker may take a moment; if the
+ * board changed or the game was paused meanwhile, the hint no longer applies and is dropped.
+ */
+function askHint(): void {
+  const game = store.getState();
+  if (game.status !== 'ready' && game.status !== 'playing') return;
+  store.dispatch({ type: 'hint' });
+  header.showHint('Looking for a hint…');
+  void assistant.hint(game).then((hint) => {
+    const current = store.getState();
+    if (current.board !== game.board || current.status === 'paused') return;
+    const text = hint === undefined ? 'No hint is available right now.' : describeHint(hint);
+    board.showHint(hint?.tile);
+    header.showHint(text);
+    live.say(text);
+  });
+}
+
 show(store.getState());
 assistant.observe(store.getState());
 void board.render(store.getState().board);
@@ -145,6 +168,11 @@ store.subscribe((next, prev) => {
   // Once a game is played, its optimum is searched in the background; on 4×4 that also starts the
   // worker building its tables (ADR-0004). A visitor who only looks at the page pays for nothing.
   assistant.observe(next);
+  // A hint is about one board; any move, a new game or a pause ends it.
+  if (next.board !== prev.board || next.status === 'paused') {
+    board.showHint(undefined);
+    header.showHint('');
+  }
   if (next.board === prev.board) return;
   const landed = board.render(next.board);
   if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);
@@ -161,6 +189,10 @@ bindInput(board.element, {
     store.dispatch({ type: 'move', tile, now: now() });
   },
   command(command) {
+    if (command.type === 'hint') {
+      askHint();
+      return;
+    }
     store.dispatch(
       command.type === 'slide'
         ? { type: 'slide', direction: command.direction, now: now() }

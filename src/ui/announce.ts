@@ -41,6 +41,11 @@ export function announce(prev: GameState, next: GameState): string | null {
   return null;
 }
 
+/** A hint as both the screen reader and the line under the controls say it. */
+export function describeHint(hint: { readonly tile: number; readonly optimal: boolean }): string {
+  return `Hint: move ${String(hint.tile)}, ${hint.optimal ? 'an optimal' : 'a strategy'} move.`;
+}
+
 export interface LiveRegion {
   readonly element: HTMLElement;
   say(text: string): void;

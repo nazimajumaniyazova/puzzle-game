@@ -16,6 +16,7 @@ export interface HeaderActions {
   newGame(size: number): void;
   undo(): void;
   redo(): void;
+  hint(): void;
   togglePause(): void;
   toggleSound(): void;
   setTheme(theme: Theme): void;
@@ -36,6 +37,8 @@ export interface HeaderView {
   showSound(state: SoundState): void;
   /** Shows a message in a polite live region, for example that progress cannot be saved. */
   showNotice(text: string): void;
+  /** Shows the current hint, or clears it with an empty string. Not live: main announces it. */
+  showHint(text: string): void;
 }
 
 const create = <K extends keyof HTMLElementTagNameMap>(
@@ -100,6 +103,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const redo = button('Redo', () => {
     actions.redo();
   });
+  const hint = button('Hint', () => {
+    actions.hint();
+  });
   const pause = button('Pause', () => {
     actions.togglePause();
   });
@@ -124,12 +130,14 @@ export function createHeader(actions: HeaderActions): HeaderView {
   themeLabel.append(theme);
 
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, undo, redo, pause, sound, themeLabel);
+  controls.append(sizeLabel, newGame, undo, redo, hint, pause, sound, themeLabel);
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
 
-  element.append(stats, controls, notice);
+  const hintLine = create('p', 'hint');
+
+  element.append(stats, controls, hintLine, notice);
   time.textContent = formatTime(0);
   let shownRows: number | undefined;
 
@@ -144,6 +152,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
       const playing = state.status === 'playing';
       setDisabled(undo, !playing || state.past.length === 0);
       setDisabled(redo, !playing || state.future.length === 0);
+      setDisabled(hint, !playing && state.status !== 'ready');
       pause.textContent = state.status === 'paused' ? 'Resume' : 'Pause';
       setDisabled(pause, !playing && state.status !== 'paused');
     },
@@ -159,6 +168,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showNotice(text) {
       notice.textContent = text;
+    },
+    showHint(text) {
+      hintLine.textContent = text;
     },
   };
 }
