@@ -15,6 +15,8 @@ export interface BoardView {
   render(board: PuzzleState): Promise<void>;
   /** Focuses the first tile, for when focus was elsewhere (for example, in a closed dialog). */
   focus(): void;
+  /** Marks the tile a hint names, or clears the mark. */
+  showHint(tile: Tile | undefined): void;
 }
 
 /**
@@ -117,5 +119,12 @@ export function createBoardView(): BoardView {
     if (first !== undefined) nodeOf(first).focus();
   };
 
-  return { element, render, focus };
+  let hinted: HTMLElement | undefined;
+  const showHint = (tile: Tile | undefined): void => {
+    hinted?.classList.remove('is-hinted');
+    hinted = tile === undefined ? undefined : nodes.get(tile);
+    hinted?.classList.add('is-hinted');
+  };
+
+  return { element, render, focus, showHint };
 }

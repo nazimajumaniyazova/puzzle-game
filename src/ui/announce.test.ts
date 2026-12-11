@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { GameAction, GameState } from '../core/index';
 import { createGame, createSolved, gameReducer, slide } from '../core/index';
-import { announce } from './announce';
+import { announce, describeHint } from './announce';
 
 // 3×3, two moves from solved: the last row is 7, 8 and the blank shifted twice to the right.
 const start = createGame(slide(slide(createSolved(3), 'right'), 'right'), 'classic');
@@ -67,5 +67,12 @@ describe('announce', () => {
     expect(announce(start, start)).toBeNull();
     // A click on a tile that cannot move (5 shares no row or column with the blank) changes nothing.
     expect(announce(start, after(start, { type: 'move', tile: 5, now: 0 }))).toBeNull();
+  });
+});
+
+describe('describeHint', () => {
+  it('names the tile and says whether the move is optimal', () => {
+    expect(describeHint({ tile: 7, optimal: true })).toBe('Hint: move 7, an optimal move.');
+    expect(describeHint({ tile: 12, optimal: false })).toBe('Hint: move 12, a strategy move.');
   });
 });
