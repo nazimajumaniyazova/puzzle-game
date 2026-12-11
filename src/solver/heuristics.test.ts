@@ -1,10 +1,11 @@
 import { test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 
-import { anyBoard } from '../../test/arbitraries';
+import { anyBoard, dealtBoard } from '../../test/arbitraries';
+import { walkEstimator, walkSteps } from '../../test/walk';
 import type { PuzzleState } from '../core/index';
 import { createSolved, manhattanDistance } from '../core/index';
-import { estimate, linearConflict } from './heuristics';
+import { conflictEstimator, estimate, linearConflict } from './heuristics';
 
 const board = (rows: number, cols: number, tiles: readonly number[]): PuzzleState => ({
   rows,
@@ -52,4 +53,16 @@ describe('estimate', () => {
   test.prop([anyBoard])('is Manhattan distance plus linear conflict', (state) => {
     expect(estimate(state)).toBe(manhattanDistance(state) + linearConflict(state));
   });
+});
+
+// IDA* never recomputes the estimate: it updates it after each move and takes the update back on
+// the way out. A wrong update would make it miss shortest solutions without any error.
+describe('conflictEstimator', () => {
+  test.prop([dealtBoard, walkSteps])(
+    'agrees with the estimate from scratch after every move and undo',
+    (start, steps) => {
+      const create = (tiles: Uint8Array) => conflictEstimator(tiles, start.rows, start.cols);
+      expect(walkEstimator(start, create, estimate, steps)).toEqual([]);
+    },
+  );
 });

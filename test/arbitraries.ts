@@ -1,7 +1,7 @@
 import { fc } from '@fast-check/vitest';
 
 import type { Direction, PuzzleState } from '../src/core/index';
-import { createSolved, slide } from '../src/core/index';
+import { createRng, createShuffled, createSolved, slide } from '../src/core/index';
 
 /** Board dimensions the core supports: 2..8 rows and columns, not necessarily square. */
 const boardSize = fc.record({
@@ -31,3 +31,8 @@ export const reachableBoard: fc.Arbitrary<PuzzleState> = boardSize.chain(({ rows
     .array(direction, { maxLength: 300 })
     .map((moves) => moves.reduce((state, dir) => slide(state, dir), createSolved(rows, cols))),
 );
+
+/** A board as the game deals it: uniformly random among the solvable ones, of any size. */
+export const dealtBoard: fc.Arbitrary<PuzzleState> = fc
+  .tuple(boardSize, fc.integer())
+  .map(([{ rows, cols }, seed]) => createShuffled(rows, cols, createRng(seed)));

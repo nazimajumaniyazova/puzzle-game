@@ -21,6 +21,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      # 50 times the usual runs need more than the usual 5 s per test; the job timeout still caps it.
+      - run: pnpm test --testTimeout=120000
         env:
           FC_NUM_RUNS: '10000'
