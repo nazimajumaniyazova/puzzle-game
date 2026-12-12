@@ -21,9 +21,14 @@ export type DecodeError =
   /** Valid, but there is nothing to play. */
   | 'solved';
 
+/**
+ * A board that is not playable still comes back when it is a board at all, so the Lab can explain
+ * why it was refused.
+ */
 export type DecodeResult =
   | { readonly ok: true; readonly state: PuzzleState }
-  | { readonly ok: false; readonly error: DecodeError };
+  | { readonly ok: false; readonly error: 'format' | 'tiles' }
+  | { readonly ok: false; readonly error: 'unsolvable' | 'solved'; readonly state: PuzzleState };
 
 /** Writes a board as text for links and saves, for example `3x3.BCDEFGHIA` for the solved 3×3. */
 export function encodePuzzle(state: PuzzleState): string {
@@ -47,7 +52,7 @@ export function decodePuzzle(text: string): DecodeResult {
     tiles: Array.from(body, (char) => ALPHABET.indexOf(char)),
   };
   if (!isValid(state)) return { ok: false, error: 'tiles' };
-  if (!isSolvable(state)) return { ok: false, error: 'unsolvable' };
-  if (isSolved(state)) return { ok: false, error: 'solved' };
+  if (!isSolvable(state)) return { ok: false, error: 'unsolvable', state };
+  if (isSolved(state)) return { ok: false, error: 'solved', state };
   return { ok: true, state };
 }

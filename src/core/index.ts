@@ -14,6 +14,7 @@ export {
   movableTiles,
   move,
   slide,
+  swapCells,
 } from './puzzle';
 export type { Records, WinResult } from './records';
 export { recordsFromSave, recordsToSave, recordWin } from './records';
