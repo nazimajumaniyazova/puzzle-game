@@ -23,3 +23,4 @@ rewritten.
 | [0005](0005-mutation-testing.md)                  | Mutation testing                       | Accepted |
 | [0006](0006-sound-source.md)                      | Where the move sound comes from        | Accepted |
 | [0007](0007-game-name.md)                         | The game's name                        | Accepted |
+| [0008](0008-picture-storage.md)                   | Keeping the player's picture           | Proposed |
