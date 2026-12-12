@@ -84,6 +84,18 @@ export function slide(state: PuzzleState, direction: Direction): PuzzleState {
   return shiftToBlank(state, row * state.cols + col);
 }
 
+/**
+ * Swaps the contents of two cells, which may hold the blank: not a move, but how the Lab arranges
+ * any board. Two different cells inside the board give a new board; anything else returns `state`.
+ */
+export function swapCells(state: PuzzleState, a: number, b: number): PuzzleState {
+  // Undefined for a cell outside the board, a negative one or a fraction alike.
+  const [atA, atB] = [state.tiles[a], state.tiles[b]];
+  if (a === b || atA === undefined || atB === undefined) return state;
+  const tiles = state.tiles.map((tile, cell) => (cell === a ? atB : cell === b ? atA : tile));
+  return { ...state, tiles };
+}
+
 /** Tiles that `move` would move: every tile in the blank's row and column, in board order. */
 export function movableTiles(state: PuzzleState): readonly Tile[] {
   const { cols, tiles } = state;

@@ -42,10 +42,16 @@ describe('decodePuzzle', () => {
     ['too few tiles', '2x2.BCA', 'tiles'],
     ['a repeated tile', '2x2.BBAD', 'tiles'],
     ['a tile too large for the board', '2x2.BCAE', 'tiles'],
-    ['an unsolvable board', '2x2.CBDA', 'unsolvable'],
-    ['the solved board', '2x2.BCDA', 'solved'],
   ])('rejects %s', (_, text, error) => {
     expect(decodePuzzle(text)).toEqual({ ok: false, error });
+  });
+
+  // The Lab explains such boards, so it needs the board along with the reason.
+  it.each([
+    ['an unsolvable board', '2x2.CBDA', 'unsolvable', [2, 1, 3, 0]],
+    ['the solved board', '2x2.BCDA', 'solved', [1, 2, 3, 0]],
+  ])('rejects %s but keeps it', (_, text, error, tiles) => {
+    expect(decodePuzzle(text)).toEqual({ ok: false, error, state: { rows: 2, cols: 2, tiles } });
   });
 });
 
@@ -65,7 +71,7 @@ describe('properties', () => {
 
   test.prop([anyBoard])('unsolvable boards are rejected', (state) => {
     fc.pre(!isSolvable(state));
-    expect(decodePuzzle(encodePuzzle(state))).toEqual({ ok: false, error: 'unsolvable' });
+    expect(decodePuzzle(encodePuzzle(state))).toEqual({ ok: false, error: 'unsolvable', state });
   });
 
   // Links come from outside: whatever the text, decoding returns a result and never throws, and

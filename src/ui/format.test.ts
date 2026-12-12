@@ -1,6 +1,9 @@
+import { test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 
-import { dailyResult, dailyStatus, formatTime, linkErrorNotice } from './format';
+import { anyBoard } from '../../test/arbitraries';
+import { explainSolvability, isSolvable } from '../core/index';
+import { dailyResult, dailyStatus, explainBoard, formatTime, linkErrorNotice } from './format';
 
 describe('formatTime', () => {
   it.each([
@@ -60,5 +63,49 @@ describe('dailyStatus', () => {
     expect(dailyStatus('2026-12-01', '2026-12-02', 86_000_000)).toBe(
       'Daily puzzle of 2026-12-01. A new one is ready.',
     );
+  });
+});
+
+describe('explainBoard', () => {
+  it.each([
+    [
+      'an even width',
+      { rule: 'even-width', inversions: 41, blankRowFromBottom: 2, solvable: true },
+      '41 inversions, the blank is in row 2 from the bottom, the width is even: 41 + 2 = 43, odd: solvable.',
+    ],
+    [
+      'an even width, unsolvable',
+      { rule: 'even-width', inversions: 1, blankRowFromBottom: 1, solvable: false },
+      '1 inversion, the blank is in row 1 from the bottom, the width is even: 1 + 1 = 2, even: not solvable.',
+    ],
+    [
+      'an odd width',
+      { rule: 'odd-width', inversions: 12, solvable: true },
+      '12 inversions, the width is odd: 12 is even: solvable.',
+    ],
+    [
+      'an odd width, unsolvable',
+      { rule: 'odd-width', inversions: 7, solvable: false },
+      '7 inversions, the width is odd: 7 is odd: not solvable.',
+    ] as const,
+  ] as const)('explains %s', (_, explanation, text) => {
+    expect(explainBoard(explanation)).toBe(text);
+  });
+
+  // Plan, stage 5, item 6: the words a player reads must never disagree with the rule itself.
+  test.prop([anyBoard])('agrees with isSolvable on every board', (board) => {
+    const text = explainBoard(explainSolvability(board));
+    expect(text.endsWith(': solvable.')).toBe(isSolvable(board));
+    expect(text.endsWith(': not solvable.')).toBe(!isSolvable(board));
+  });
+
+  // Only an even width has a sum to show.
+  const evenWidth = anyBoard.filter((board) => board.cols % 2 === 0);
+
+  test.prop([evenWidth])('shows sums that add up', (board) => {
+    const sum = /(\d+) \+ (\d+) = (\d+)/.exec(explainBoard(explainSolvability(board)));
+    expect(sum).not.toBeNull();
+    const [, a = '', b = '', total = ''] = sum ?? [];
+    expect(Number(a) + Number(b)).toBe(Number(total));
   });
 });

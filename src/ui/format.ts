@@ -1,4 +1,4 @@
-import type { DecodeError } from '../core/index';
+import type { DecodeError, SolvabilityExplanation } from '../core/index';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -45,4 +45,25 @@ export function dailyResult({ day, timeMs, moves, optimum, assisted }: DailyWin)
 export function dailyStatus(gameDay: string, today: string, msLeft: number): string {
   const next = gameDay === today ? `The next one in ${formatTime(msLeft)}.` : 'A new one is ready.';
   return `Daily puzzle of ${gameDay}. ${next}`;
+}
+
+const parity = (n: number): string => (n % 2 === 0 ? 'even' : 'odd');
+
+/**
+ * The solvability rule worked through for one board, in the Lab, such as "41 inversions, the blank
+ * is in row 2 from the bottom, the width is even: 41 + 2 = 43, odd: solvable."
+ */
+export function explainBoard(explanation: SolvabilityExplanation): string {
+  const { inversions, solvable } = explanation;
+  const count = `${String(inversions)} ${inversions === 1 ? 'inversion' : 'inversions'}`;
+  const verdict = solvable ? 'solvable' : 'not solvable';
+  if (explanation.rule === 'odd-width') {
+    return `${count}, the width is odd: ${String(inversions)} is ${parity(inversions)}: ${verdict}.`;
+  }
+  const row = explanation.blankRowFromBottom;
+  const sum = inversions + row;
+  return (
+    `${count}, the blank is in row ${String(row)} from the bottom, the width is even: ` +
+    `${String(inversions)} + ${String(row)} = ${String(sum)}, ${parity(sum)}: ${verdict}.`
+  );
 }

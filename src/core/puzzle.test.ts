@@ -6,12 +6,14 @@ import { anyBoard, direction } from '../../test/arbitraries';
 import type { Direction, PuzzleState } from './index';
 import {
   createSolved,
+  isSolvable,
   isSolved,
   isValid,
   manhattanDistance,
   movableTiles,
   move,
   slide,
+  swapCells,
 } from './index';
 
 const board = (rows: number, cols: number, tiles: readonly number[]): PuzzleState => ({
@@ -130,7 +132,40 @@ describe('isValid', () => {
   });
 });
 
+describe('swapCells', () => {
+  it('swaps two cells, the blank included', () => {
+    expect(swapCells(board(2, 2, [1, 2, 3, 0]), 0, 1).tiles).toEqual([2, 1, 3, 0]);
+    expect(swapCells(board(2, 2, [1, 2, 3, 0]), 3, 0).tiles).toEqual([0, 2, 3, 1]);
+  });
+
+  it.each([
+    ['the same cell twice', 1, 1],
+    ['a cell before the board', -1, 0],
+    ['a cell past the board', 0, 4],
+    ['a cell that is not a whole number', 0.5, 1],
+  ])('returns the same board for %s', (_, a, b) => {
+    const state = createSolved(2);
+    expect(swapCells(state, a, b)).toBe(state);
+  });
+});
+
 describe('properties', () => {
+  const cellPair = (state: PuzzleState) =>
+    fc.tuple(fc.nat({ max: state.tiles.length - 1 }), fc.nat({ max: state.tiles.length - 1 }));
+
+  // The rule the Lab teaches: swapping two tiles, not the blank, always flips solvability. That
+  // is why the 2022 game's random swaps gave unsolvable boards half of the time.
+  test.prop([anyBoard.chain((state) => fc.tuple(fc.constant(state), cellPair(state)))])(
+    'swapping two tiles flips solvability, and swapping back undoes it',
+    ([state, [a, b]]) => {
+      fc.pre(a !== b && state.tiles[a] !== 0 && state.tiles[b] !== 0);
+      const swapped = swapCells(frozen(state), a, b);
+      expect(isValid(swapped)).toBe(true);
+      expect(isSolvable(swapped)).toBe(!isSolvable(state));
+      expect(swapCells(swapped, a, b)).toEqual(state);
+    },
+  );
+
   test.prop([anyBoard, direction])(
     'a slide changes the Manhattan distance by exactly one',
     (state, dir) => {
