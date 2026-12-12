@@ -1,5 +1,7 @@
 // From theme.ts, not ui/index: the index also loads board.ts, which reads Element at import and
 // so breaks anything that runs without a DOM, such as this module's tests.
+import type { PictureChoice } from '../ui/pictures';
+import { PICTURE_CHOICES } from '../ui/pictures';
 import type { Theme } from '../ui/theme';
 import { THEMES } from '../ui/theme';
 import type { SaveStorage } from './storage';
@@ -9,14 +11,25 @@ import { browserStorage, readJson, writeJson } from './storage';
 export interface Settings {
   readonly sound: boolean;
   readonly theme: Theme;
+  /** What the tiles show. */
+  readonly picture: PictureChoice;
+  /** Whether a picture's tiles also show their numbers. */
+  readonly numbers: boolean;
 }
 
 export const SETTINGS_KEY = 'puzzle-game:settings:v1';
 
-export const DEFAULT_SETTINGS: Settings = { sound: true, theme: 'system' };
+export const DEFAULT_SETTINGS: Settings = {
+  sound: true,
+  theme: 'system',
+  picture: 'none',
+  numbers: true,
+};
 
 const KNOWN_THEMES: ReadonlySet<unknown> = new Set(THEMES);
 const isTheme = (value: unknown): value is Theme => KNOWN_THEMES.has(value);
+const KNOWN_PICTURES: ReadonlySet<unknown> = new Set(PICTURE_CHOICES);
+const isPicture = (value: unknown): value is PictureChoice => KNOWN_PICTURES.has(value);
 
 /**
  * The stored settings. Each field is checked on its own and falls back to its default, so a field
@@ -27,13 +40,15 @@ export function loadSettings(storage: SaveStorage | null = browserStorage()): Se
   const read = readJson(storage, SETTINGS_KEY);
   if (!read.ok || typeof read.value !== 'object' || read.value === null) return DEFAULT_SETTINGS;
   // Any object may be read field by field as unknown; each field is checked before use.
-  const { version, sound, theme } = read.value as Partial<
+  const { version, sound, theme, picture, numbers } = read.value as Partial<
     Record<'version' | keyof Settings, unknown>
   >;
   if (version !== 1) return DEFAULT_SETTINGS;
   return {
     sound: typeof sound === 'boolean' ? sound : DEFAULT_SETTINGS.sound,
     theme: isTheme(theme) ? theme : DEFAULT_SETTINGS.theme,
+    picture: isPicture(picture) ? picture : DEFAULT_SETTINGS.picture,
+    numbers: typeof numbers === 'boolean' ? numbers : DEFAULT_SETTINGS.numbers,
   };
 }
 

@@ -6,12 +6,18 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings, SETTINGS_KEY } from './se
 describe('loadSettings and saveSettings', () => {
   it('load what was saved', () => {
     const storage = new FakeStorage();
-    expect(saveSettings({ sound: false, theme: 'dark' }, storage)).toBe(true);
-    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'dark' });
+    const settings = { sound: false, theme: 'dark', picture: 'irises', numbers: false } as const;
+    expect(saveSettings(settings, storage)).toBe(true);
+    expect(loadSettings(storage)).toEqual(settings);
   });
 
-  it('start with sound on and the system theme', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ sound: true, theme: 'system' });
+  it('start with sound on, the system theme and numbered tiles', () => {
+    expect(DEFAULT_SETTINGS).toEqual({
+      sound: true,
+      theme: 'system',
+      picture: 'none',
+      numbers: true,
+    });
     expect(loadSettings(new FakeStorage())).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -28,13 +34,26 @@ describe('loadSettings and saveSettings', () => {
   // Each field falls back on its own, so a setting added later does not reset the others.
   it('keep the valid fields and default the rest', () => {
     const storage = new FakeStorage();
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":"off","theme":"light"}');
-    expect(loadSettings(storage)).toEqual({ sound: true, theme: 'light' });
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false,"theme":"pink"}');
-    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'system' });
-    // Saved before themes existed.
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false}');
-    expect(loadSettings(storage)).toEqual({ sound: false, theme: 'system' });
+    const loaded = (text: string) => {
+      storage.setItem(SETTINGS_KEY, text);
+      return loadSettings(storage);
+    };
+    expect(loaded('{"version":1,"sound":"off","theme":"light"}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: 'light',
+    });
+    expect(loaded('{"version":1,"sound":false,"theme":"pink"}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      sound: false,
+    });
+    // Saved before themes and pictures existed.
+    expect(loaded('{"version":1,"sound":false}')).toEqual({ ...DEFAULT_SETTINGS, sound: false });
+    expect(loaded('{"version":1,"picture":"mona-lisa","numbers":"no"}')).toEqual(DEFAULT_SETTINGS);
+    expect(loaded('{"version":1,"picture":"boating","numbers":false}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      picture: 'boating',
+      numbers: false,
+    });
   });
 
   it('use the defaults when storage throws or is missing, without throwing', () => {

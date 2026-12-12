@@ -23,6 +23,8 @@ export interface HeaderActions {
   togglePause(): void;
   showRecords(): void;
   showLab(): void;
+  showPictures(): void;
+  togglePeek(): void;
   toggleSound(): void;
   setTheme(theme: Theme): void;
 }
@@ -38,6 +40,8 @@ export interface HeaderView {
   showTime(ms: number): void;
   /** Shows the chosen theme in its menu. */
   showTheme(theme: Theme): void;
+  /** Offers Peek only while the tiles show a picture, pressed while the picture is shown whole. */
+  showPeek(available: boolean, on: boolean): void;
   /** Shows the sound toggle's state. */
   showSound(state: SoundState): void;
   /** Shows a message in a polite live region, for example that progress cannot be saved. */
@@ -135,6 +139,14 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const lab = button('Lab', () => {
     actions.showLab();
   });
+  const picture = button('Picture', () => {
+    actions.showPictures();
+  });
+  // A toggle like Sound: hidden, not disabled, when there is no picture to see.
+  const peek = button('Peek', () => {
+    actions.togglePeek();
+  });
+  peek.hidden = true;
 
   // A toggle button: aria-pressed tells screen readers whether sound is on, the name stays the same.
   const sound = button('Sound', () => {
@@ -168,6 +180,8 @@ export function createHeader(actions: HeaderActions): HeaderView {
     pause,
     records,
     lab,
+    picture,
+    peek,
     sound,
     themeLabel,
   );
@@ -206,6 +220,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showTheme(name) {
       theme.value = name;
+    },
+    showPeek(available, on) {
+      peek.hidden = !available;
+      peek.setAttribute('aria-pressed', String(on));
     },
     showSound(state) {
       sound.setAttribute('aria-pressed', String(state === 'on'));

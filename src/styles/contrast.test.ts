@@ -43,6 +43,7 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
   ['color-text', 'color-bg', 4.5],
   ['color-text', 'color-board', 4.5],
   ['color-tile-text', 'color-tile', 4.5],
+  ['color-picture-text', 'color-picture-halo', 4.5],
   ['color-button-text', 'color-button', 4.5],
   ['color-button-text', 'color-board', 4.5],
   ['color-focus', 'color-bg', 3],
