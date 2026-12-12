@@ -11,10 +11,14 @@ export const PICTURES = [
 
 export type PictureId = (typeof PICTURES)[number]['id'];
 
-/** What the tiles show: their numbers alone, or a built-in picture. */
-export type PictureChoice = 'none' | PictureId;
+/** What the tiles show: their numbers alone, a built-in picture or the player's own photo. */
+export type PictureChoice = 'none' | PictureId | 'photo';
 
-export const PICTURE_CHOICES: readonly PictureChoice[] = ['none', ...PICTURES.map(({ id }) => id)];
+export const PICTURE_CHOICES: readonly PictureChoice[] = [
+  'none',
+  ...PICTURES.map(({ id }) => id),
+  'photo',
+];
 
 /**
  * Where a built-in picture, or its small preview for the chooser, is served from: public/pictures,

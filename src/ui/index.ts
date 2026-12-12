@@ -11,6 +11,7 @@ export type { InputHandlers } from './input';
 export { bindInput } from './input';
 export type { Command } from './input-map';
 export { createLabDialog } from './lab-dialog';
+export { squarePhoto } from './photo-crop';
 export { createPictureDialog } from './picture-dialog';
 export type { PictureChoice } from './pictures';
 export { pictureUrl } from './pictures';
