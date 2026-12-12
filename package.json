@@ -7,7 +7,7 @@
   "author": "Nazima Jumaniyazova",
   "type": "module",
   "scripts": {
-    "bench": "vitest bench --run",
+    "bench": "vitest bench --run --reporter=verbose",
     "build": "tsc -b && vite build",
     "dev": "vite",
     "e2e": "playwright test",
