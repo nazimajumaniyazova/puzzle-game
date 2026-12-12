@@ -5,12 +5,20 @@ interface WinSummary {
   readonly timeMs: number;
   readonly moves: number;
   readonly result: WinResult;
+  /** A daily game, whose result can be shared. */
+  readonly daily: boolean;
 }
 
 export interface WinDialogActions {
   playAgain(): void;
   /** Plays the optimal solution back on the board, from the starting board. */
   showSolution(): void;
+  /**
+   * Passes on a daily result and resolves to a message for the player, or '' if the share sheet
+   * said enough. The dialog stays open and shows the message itself: the page behind a modal
+   * dialog is inert, so a notice there would be neither seen nor heard.
+   */
+  shareResult(): Promise<string>;
   /** Called however the dialog closes, so the page can put focus back on the board. */
   closed(): void;
 }
@@ -81,6 +89,19 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
     actions.showSolution();
   });
 
+  const shareResult = document.createElement('button');
+  shareResult.type = 'button';
+  shareResult.className = 'button';
+  shareResult.textContent = 'Share result';
+  const shareNote = document.createElement('p');
+  shareNote.className = 'dialog-note';
+  shareNote.setAttribute('role', 'status');
+  shareResult.addEventListener('click', () => {
+    void actions.shareResult().then((message) => {
+      shareNote.textContent = message;
+    });
+  });
+
   // A form with method="dialog" closes the dialog on submit, like Escape does.
   const form = document.createElement('form');
   form.method = 'dialog';
@@ -88,9 +109,9 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   const close = document.createElement('button');
   close.className = 'button';
   close.textContent = 'Close';
-  form.append(again, solution, close);
+  form.append(again, shareResult, solution, close);
 
-  element.append(title, list, note, form);
+  element.append(title, list, note, shareNote, form);
   element.addEventListener('close', () => {
     actions.closed();
   });
@@ -105,8 +126,10 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   return {
     element,
     showOptimum: setOptimum,
-    show({ timeMs, moves: count, result }) {
+    show({ timeMs, moves: count, result, daily }) {
       setOptimum(undefined);
+      shareResult.hidden = !daily;
+      shareNote.textContent = '';
       const { counted } = result;
       // A game that does not count is not compared with the records either.
       const best = counted ? result.best : undefined;

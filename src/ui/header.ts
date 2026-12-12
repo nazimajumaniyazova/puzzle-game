@@ -14,6 +14,7 @@ const THEME_NAMES: Readonly<Record<Theme, string>> = {
 
 export interface HeaderActions {
   newGame(size: number): void;
+  daily(): void;
   share(): void;
   undo(): void;
   redo(): void;
@@ -42,6 +43,11 @@ export interface HeaderView {
   showNotice(text: string): void;
   /** Shows the current hint, or clears it with an empty string. Not live: main announces it. */
   showHint(text: string): void;
+  /**
+   * Shows the daily puzzle's day and countdown, or hides the line with an empty string. Not live:
+   * a screen reader would hear every second.
+   */
+  showDaily(text: string): void;
 }
 
 const create = <K extends keyof HTMLElementTagNameMap>(
@@ -100,6 +106,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const newGame = button('New game', () => {
     actions.newGame(Number(size.value));
   });
+  const daily = button('Daily puzzle', () => {
+    actions.daily();
+  });
   const share = button('Share puzzle', () => {
     actions.share();
   });
@@ -146,6 +155,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
   controls.append(
     sizeLabel,
     newGame,
+    daily,
     share,
     undo,
     redo,
@@ -161,8 +171,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
   notice.setAttribute('role', 'status');
 
   const hintLine = create('p', 'hint');
+  const dailyLine = create('p', 'daily');
+  dailyLine.hidden = true;
 
-  element.append(stats, controls, hintLine, notice);
+  element.append(stats, controls, dailyLine, hintLine, notice);
   time.textContent = formatTime(0);
   let shownRows: number | undefined;
 
@@ -196,6 +208,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showNotice(text) {
       notice.textContent = text;
+    },
+    showDaily(text) {
+      dailyLine.textContent = text;
+      dailyLine.hidden = text === '';
     },
     showHint(text) {
       hintLine.textContent = text;

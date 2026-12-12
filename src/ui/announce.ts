@@ -27,7 +27,8 @@ function describeMove(prev: PuzzleState, next: PuzzleState): string {
  */
 export function announce(prev: GameState, next: GameState): string | null {
   if (next.start !== prev.start) {
-    return `New ${String(next.board.rows)} by ${String(next.board.cols)} game.`;
+    const size = `${String(next.board.rows)} by ${String(next.board.cols)}`;
+    return next.day === undefined ? `New ${size} game.` : `Daily puzzle of ${next.day}, ${size}.`;
   }
   if (next.board !== prev.board) {
     // Undo and redo put back a board the game kept, so the object itself tells them apart.

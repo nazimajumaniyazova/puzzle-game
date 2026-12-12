@@ -56,6 +56,18 @@ describe('announce', () => {
     );
   });
 
+  it('names the day of a daily puzzle', () => {
+    const board = slide(createSolved(4), 'down');
+    const daily = after(start, {
+      type: 'newGame',
+      board,
+      mode: 'daily',
+      day: '2026-12-01',
+      now: 1,
+    });
+    expect(announce(start, daily)).toBe('Daily puzzle of 2026-12-01, 4 by 4.');
+  });
+
   it('announces pause and resume', () => {
     const playing = left(start);
     const paused = after(playing, { type: 'pause', now: 1 });

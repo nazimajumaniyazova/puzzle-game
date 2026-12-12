@@ -24,3 +24,25 @@ export function linkErrorNotice(error: DecodeError): string {
   }[error];
   return `${reason}, so a new game has started.`;
 }
+
+interface DailyWin {
+  readonly day: string;
+  readonly timeMs: number;
+  readonly moves: number;
+  /** Unknown while the solver is still searching, or if it gave up. */
+  readonly optimum?: number;
+  readonly assisted: boolean;
+}
+
+/** A daily result to share, such as "Daily 2026-12-01: 1:23, 87 moves (optimal 52)". */
+export function dailyResult({ day, timeMs, moves, optimum, assisted }: DailyWin): string {
+  const count = `${String(moves)} ${moves === 1 ? 'move' : 'moves'}`;
+  const best = optimum === undefined ? '' : ` (optimal ${String(optimum)})`;
+  return `Daily ${day}: ${formatTime(timeMs)}, ${count}${best}${assisted ? ', with help' : ''}`;
+}
+
+/** The line under the controls during a daily game: its day, and when the next one comes. */
+export function dailyStatus(gameDay: string, today: string, msLeft: number): string {
+  const next = gameDay === today ? `The next one in ${formatTime(msLeft)}.` : 'A new one is ready.';
+  return `Daily puzzle of ${gameDay}. ${next}`;
+}
