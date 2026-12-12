@@ -4,6 +4,7 @@ import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
 import { playMoves, replay } from './app/replay';
 import { loadSettings, saveSettings } from './app/settings';
+import { browserShareEnv, puzzleLink, share } from './app/share';
 import { createSolverClient } from './app/solver';
 import { createStore } from './app/store';
 import type { GameState, Records } from './core/index';
@@ -27,6 +28,7 @@ import {
   createWinDialog,
   describeHint,
   isMove,
+  linkErrorNotice,
 } from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
@@ -65,6 +67,9 @@ const soundState = (): SoundState => {
 const header = createHeader({
   newGame(size) {
     store.dispatch({ type: 'newGame', board: shuffled(size), mode: 'classic', now: now() });
+  },
+  share() {
+    shareGame();
   },
   undo() {
     store.dispatch({ type: 'undo', now: now() });
@@ -162,6 +167,18 @@ function playOptimum(): void {
     void playback.finished.then((done) => {
       if (done) live.say('End of the optimal solution.');
     });
+  });
+}
+
+/**
+ * Passes on a link to the board this game started from, so whoever opens it plays the same puzzle
+ * from the beginning. The share sheet confirms by itself; a copy needs a message.
+ */
+function shareGame(): void {
+  const url = puzzleLink(store.getState().start, location.href);
+  void share({ title: document.title, url }, browserShareEnv()).then((outcome) => {
+    if (outcome === 'copied') header.showNotice('Puzzle link copied to the clipboard.');
+    if (outcome === 'failed') header.showNotice(`Copy this link to share the puzzle: ${url}`);
   });
 }
 
@@ -286,7 +303,7 @@ bindInput(board.element, {
 });
 
 if (linked !== undefined && !linked.ok) {
-  header.showNotice('This puzzle link is broken, so a new game has started.');
+  header.showNotice(linkErrorNotice(linked.error));
 } else if (linked === undefined && !restored.ok && restored.reason === 'corrupted') {
   header.showNotice('The saved game could not be read, so a new game has started.');
 } else if (!loadedRecords.ok && loadedRecords.reason === 'corrupted') {
