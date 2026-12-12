@@ -4,6 +4,7 @@
 export { announce, createLiveRegion, describeHint } from './announce';
 export type { BoardView } from './board';
 export { createBoardView } from './board';
+export { linkErrorNotice } from './format';
 export type { HeaderActions, HeaderView, SoundState } from './header';
 export { createHeader } from './header';
 export type { InputHandlers } from './input';

@@ -14,6 +14,7 @@ const THEME_NAMES: Readonly<Record<Theme, string>> = {
 
 export interface HeaderActions {
   newGame(size: number): void;
+  share(): void;
   undo(): void;
   redo(): void;
   hint(): void;
@@ -98,6 +99,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const newGame = button('New game', () => {
     actions.newGame(Number(size.value));
   });
+  const share = button('Share puzzle', () => {
+    actions.share();
+  });
   const undo = button('Undo', () => {
     actions.undo();
   });
@@ -134,7 +138,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
   themeLabel.append(theme);
 
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, undo, redo, hint, solve, pause, sound, themeLabel);
+  controls.append(sizeLabel, newGame, share, undo, redo, hint, solve, pause, sound, themeLabel);
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
