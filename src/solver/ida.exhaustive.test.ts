@@ -41,3 +41,21 @@ describe.each(SIZES)('$rows×$cols', ({ rows, cols, every, hardest }) => {
     TIMEOUT_MS,
   );
 });
+
+// The hardest 3×3 positions need 31 moves, and there are exactly two of them. The search above
+// meets them among thousands of boards; here they are named, so a failure points at them.
+describe('the two 31-move 3×3 boards', () => {
+  it(
+    'are the only boards at distance 31, and IDA* solves each in 31 moves',
+    () => {
+      const hardest = [...distances(3, 3)].filter(([, distance]) => distance === 31);
+      const boards = hardest.map(([key]) => tilesOf(key, 9));
+      expect(boards).toHaveLength(2);
+      for (const tiles of boards) {
+        const result = solveOptimal({ rows: 3, cols: 3, tiles });
+        expect(result.status === 'solved' ? result.moves.length : -1).toBe(31);
+      }
+    },
+    TIMEOUT_MS,
+  );
+});

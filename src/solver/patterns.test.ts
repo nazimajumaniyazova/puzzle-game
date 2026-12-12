@@ -2,6 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { replay } from '../../test/replay';
+import { walkEstimator, walkSteps } from '../../test/walk';
 import type { PuzzleState } from '../core/index';
 import {
   createRng,
@@ -17,6 +18,7 @@ import {
   FOUR_BY_FOUR_GROUPS,
   patternDatabaseSteps,
   patternEstimate,
+  patternEstimator,
 } from './patterns';
 
 const benchmark = (n: string): PuzzleState => createShuffled(4, 4, createRng(`bench-4x4-${n}`));
@@ -75,6 +77,17 @@ describe('the 4×4 pattern database', () => {
   it.each(Object.entries(OPTIMAL))('never exceeds the optimum of benchmark %s', (n, optimal) => {
     expect(patternEstimate(db, benchmark(n))).toBeLessThanOrEqual(optimal);
   });
+
+  // The search updates each group's index by arithmetic instead of recomputing it.
+  test.prop([fc.integer(), walkSteps])(
+    'is kept up to date by the search after every move and undo',
+    (seed, steps) => {
+      const start = createShuffled(4, 4, createRng(seed));
+      const create = (tiles: Uint8Array) => patternEstimator(db, tiles);
+      const fresh = (state: PuzzleState) => patternEstimate(db, state);
+      expect(walkEstimator(start, create, fresh, steps)).toEqual([]);
+    },
+  );
 });
 
 describe('solveOptimal with the pattern database', () => {
