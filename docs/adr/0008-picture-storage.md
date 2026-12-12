@@ -1,6 +1,6 @@
 # 0008. Keeping the player's picture
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Issue: #108
 
@@ -72,8 +72,19 @@ error path. The privacy text becomes "stays on this device", with a button to fo
 
 ## Decision
 
-Pending: the owner's choice.
+Option B, keep the last photo in IndexedDB, chosen by the owner on 2026-12-12, following the
+recommendation.
 
 ## Consequences
 
-To be written after the decision.
+- One small module in `src/app` wraps the IndexedDB calls (open, get, put, delete) and returns a
+  typed result; it never throws. Its unit tests use a fake of those calls.
+- Only the last photo is kept, scaled down to at most 1024 × 1024, under one fixed key. A new
+  photo replaces it.
+- The save records only that the game uses the player's photo, never the image itself.
+- If the photo cannot be read back, the saved game goes on with numbered tiles and a notice says
+  why.
+- The UI says the photo stays on this device and is never uploaded, and offers a "Forget my
+  photo" button that deletes it.
+- The e2e test of picture mode loads a test image, reloads the page and checks that the picture is
+  still there, then forgets it.
