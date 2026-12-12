@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.2.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.1.0...v2.2.0) (2026-12-12)
+
+
+### Features
+
+* **core:** draw the daily puzzle from the UTC date ([#116](https://github.com/nazimajumaniyazova/puzzle-game/issues/116)) ([eee7989](https://github.com/nazimajumaniyazova/puzzle-game/commit/eee798904841017ee822c64d021dfc54373a2a91)), closes [#106](https://github.com/nazimajumaniyazova/puzzle-game/issues/106)
+* **core:** swap any two cells and explain a board's solvability ([#118](https://github.com/nazimajumaniyazova/puzzle-game/issues/118)) ([59cf9d3](https://github.com/nazimajumaniyazova/puzzle-game/commit/59cf9d301c873fa4d15c18168cbc8be7ab29420d)), closes [#110](https://github.com/nazimajumaniyazova/puzzle-game/issues/110)
+* **ui:** keep records by mode and size and show them in a dialog ([#114](https://github.com/nazimajumaniyazova/puzzle-game/issues/114)) ([44687e6](https://github.com/nazimajumaniyazova/puzzle-game/commit/44687e69c345e55b680fde9b1467df22a1f57fa2)), closes [#107](https://github.com/nazimajumaniyazova/puzzle-game/issues/107)
+* **ui:** open the lab to arrange any board and see why it is solvable ([#119](https://github.com/nazimajumaniyazova/puzzle-game/issues/119)) ([9917034](https://github.com/nazimajumaniyazova/puzzle-game/commit/991703455b559b25548e83a30d35828823b746e2)), closes [#110](https://github.com/nazimajumaniyazova/puzzle-game/issues/110)
+* **ui:** share a link to the puzzle and explain links that fail ([#113](https://github.com/nazimajumaniyazova/puzzle-game/issues/113)) ([52f5f97](https://github.com/nazimajumaniyazova/puzzle-game/commit/52f5f97209a0c9f4f982c786b014279703ed119e)), closes [#105](https://github.com/nazimajumaniyazova/puzzle-game/issues/105)
+* **ui:** start the daily puzzle, count down to the next and share it ([#117](https://github.com/nazimajumaniyazova/puzzle-game/issues/117)) ([cce8a39](https://github.com/nazimajumaniyazova/puzzle-game/commit/cce8a3994c65fd95c1b4d3ce2fcd8b255216f610)), closes [#106](https://github.com/nazimajumaniyazova/puzzle-game/issues/106)
+
+
+### Documentation
+
+* **app:** accept adr-0008, keep the last photo in indexeddb ([#120](https://github.com/nazimajumaniyazova/puzzle-game/issues/120)) ([68ca4bf](https://github.com/nazimajumaniyazova/puzzle-game/commit/68ca4bf124142b423d4ab9de032fbdfc2f64f413)), closes [#108](https://github.com/nazimajumaniyazova/puzzle-game/issues/108)
+* **app:** propose ADR-0008 on keeping the player's picture ([#112](https://github.com/nazimajumaniyazova/puzzle-game/issues/112)) ([2ff67fc](https://github.com/nazimajumaniyazova/puzzle-game/commit/2ff67fcb5a601e94497c18ed793ea445e239188e)), closes [#108](https://github.com/nazimajumaniyazova/puzzle-game/issues/108)
+
 ## [2.1.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.0.0...v2.1.0) (2026-12-11)
 
 
