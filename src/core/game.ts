@@ -2,7 +2,7 @@ import { isSolved, isValid, move, slide } from './puzzle';
 import { isSolvable } from './solvability';
 import type { Direction, PuzzleState, Tile } from './types';
 
-/** Where the board came from: a random game, the daily puzzle or a shared link (stage 5). */
+/** Where the board came from: a random game, the daily puzzle, or a shared link or the Lab. */
 export type GameMode = 'classic' | 'daily' | 'shared';
 
 interface GameFields {

@@ -62,7 +62,7 @@ test('a swipe slides a tile', async ({ page }) => {
 
 // Keyboard users tab through the select; arrows there must neither move tiles nor end the game.
 test('arrows on the Size select leave the board alone', async ({ page }) => {
-  await page.getByLabel('Size').focus();
+  await page.locator('.header').getByLabel('Size').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');
   expect(await lastRow(page)).toEqual(['13', '14', '', '15']);

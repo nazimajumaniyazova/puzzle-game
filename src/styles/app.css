@@ -227,3 +227,62 @@ body {
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
+
+/* The Lab: a small board of cells to swap, then the rule worked through for it. */
+.lab {
+  max-inline-size: 36rem;
+}
+
+.lab .size {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+.lab-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: var(--space-1);
+  width: min(100%, 16rem);
+  aspect-ratio: var(--cols) / var(--rows);
+  margin-top: var(--space-3);
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-button);
+  container-type: inline-size;
+}
+
+.tile.is-blank {
+  background: transparent;
+}
+
+/* The first cell of a swap, marked like a hint so it shows next to the focus outline. */
+.tile[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 var(--hint-width) var(--color-hint);
+}
+
+.lab-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-3);
+}
+
+.lab-link input {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-button-text);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.lab-link input:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-width);
+}
+
+/* A 4×4 solution is up to 80 tile numbers in one line of text: it wraps at any comma. */
+.lab-solution {
+  overflow-wrap: anywhere;
+}
