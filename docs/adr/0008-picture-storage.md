@@ -81,6 +81,9 @@ recommendation.
   typed result; it never throws. Its unit tests use a fake of those calls.
 - Only the last photo is kept, scaled down to at most 1024 × 1024, under one fixed key. A new
   photo replaces it.
+- The photo is stored as its bytes and type, not as a `Blob`: WebKit refuses Blobs in IndexedDB
+  when it keeps no data on disk, as in Safari's private windows. The app turns the bytes back into
+  a `Blob` when it reads them.
 - The save records only that the game uses the player's photo, never the image itself.
 - If the photo cannot be read back, the saved game goes on with numbered tiles and a notice says
   why.
