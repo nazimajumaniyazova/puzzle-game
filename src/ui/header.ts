@@ -22,6 +22,7 @@ export interface HeaderActions {
   solve(): void;
   togglePause(): void;
   showRecords(): void;
+  showLab(): void;
   toggleSound(): void;
   setTheme(theme: Theme): void;
 }
@@ -131,6 +132,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const records = button('Records', () => {
     actions.showRecords();
   });
+  const lab = button('Lab', () => {
+    actions.showLab();
+  });
 
   // A toggle button: aria-pressed tells screen readers whether sound is on, the name stays the same.
   const sound = button('Sound', () => {
@@ -163,6 +167,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
     solve,
     pause,
     records,
+    lab,
     sound,
     themeLabel,
   );

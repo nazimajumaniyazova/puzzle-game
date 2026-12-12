@@ -76,6 +76,7 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     'Solve for me',
     'Pause',
     'Records',
+    'Lab',
     'Sound',
     expect.stringContaining('System'),
   ]);

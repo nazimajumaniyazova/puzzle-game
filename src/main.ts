@@ -1,4 +1,4 @@
-import { createAssistant } from './app/assist';
+import { createAssistant, OPTIMUM_BUDGET_MS } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
 import { loadRecords, saveRecords } from './app/records';
@@ -26,6 +26,7 @@ import {
   bindInput,
   createBoardView,
   createHeader,
+  createLabDialog,
   createLiveRegion,
   createRecordsDialog,
   createSound,
@@ -101,6 +102,11 @@ const header = createHeader({
   showRecords() {
     recordsDialog.show(records);
   },
+  showLab() {
+    // Time in the Lab is not play time.
+    if (store.getState().status === 'playing') store.dispatch({ type: 'pause', now: now() });
+    labDialog.show(store.getState().board);
+  },
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -134,9 +140,28 @@ const winDialog = createWinDialog({
 });
 // Opened from its button, so the browser returns focus there when it closes.
 const recordsDialog = createRecordsDialog();
+const solver = createSolverClient();
+const labDialog = createLabDialog({
+  play(next) {
+    // Like a shared link: a board the player arranged does not set records.
+    store.dispatch({ type: 'newGame', board: next, mode: 'shared', now: now() });
+    board.focus();
+  },
+  async solve(next) {
+    const answer = await solver.solve(next, { budgetMs: OPTIMUM_BUDGET_MS, waitForTables: true });
+    return answer.status === 'solved' && answer.optimal ? answer.moves : undefined;
+  },
+});
 const live = createLiveRegion();
-const assistant = createAssistant(createSolverClient());
-app.append(header.element, board.element, live.element, winDialog.element, recordsDialog.element);
+const assistant = createAssistant(solver);
+app.append(
+  header.element,
+  board.element,
+  live.element,
+  winDialog.element,
+  recordsDialog.element,
+  labDialog.element,
+);
 
 /** The optimum shown in the win dialog, kept for the shared result; it belongs to that game. */
 let knownOptimum: { readonly game: GameState; readonly moves: number } | undefined;
