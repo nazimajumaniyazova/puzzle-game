@@ -12,9 +12,12 @@ import {
   createGame,
   createRng,
   createShuffled,
+  dailyPuzzle,
   decodePuzzle,
   gameReducer,
+  msUntilNextDay,
   recordWin,
+  utcDay,
 } from './core/index';
 import type { SoundState } from './ui/index';
 import {
@@ -27,6 +30,8 @@ import {
   createRecordsDialog,
   createSound,
   createWinDialog,
+  dailyResult,
+  dailyStatus,
   describeHint,
   isMove,
   linkErrorNotice,
@@ -68,6 +73,11 @@ const soundState = (): SoundState => {
 const header = createHeader({
   newGame(size) {
     store.dispatch({ type: 'newGame', board: shuffled(size), mode: 'classic', now: now() });
+  },
+  daily() {
+    // The calendar date, unlike performance.now(), which only measures time within this page.
+    const day = utcDay(Date.now());
+    store.dispatch({ type: 'newGame', board: dailyPuzzle(day), mode: 'daily', day, now: now() });
   },
   share() {
     shareGame();
@@ -115,6 +125,7 @@ const winDialog = createWinDialog({
   showSolution() {
     playOptimum();
   },
+  shareResult,
   closed() {
     // The browser returns focus to where it was before the dialog, which is nowhere after a click
     // in some browsers; the board is where the player goes on.
@@ -126,6 +137,9 @@ const recordsDialog = createRecordsDialog();
 const live = createLiveRegion();
 const assistant = createAssistant(createSolverClient());
 app.append(header.element, board.element, live.element, winDialog.element, recordsDialog.element);
+
+/** The optimum shown in the win dialog, kept for the shared result; it belongs to that game. */
+let knownOptimum: { readonly game: GameState; readonly moves: number } | undefined;
 
 const loadedRecords = loadRecords();
 let records: Records = loadedRecords.ok ? loadedRecords.records : {};
@@ -141,10 +155,13 @@ const celebrate = (game: GameState, landed: Promise<void>): void => {
   // If a new game started meanwhile, the dialog is no longer about the board on screen.
   void landed.then(() => {
     if (store.getState() !== game) return;
-    winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result });
+    const daily = game.mode === 'daily';
+    winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result, daily });
     // After show(), which clears the last game's optimum: this one may already be known.
     return assistant.optimum(game).then((moves) => {
-      if (moves !== undefined && store.getState() === game) winDialog.showOptimum(moves.length);
+      if (moves === undefined || store.getState() !== game) return;
+      knownOptimum = { game, moves: moves.length };
+      winDialog.showOptimum(moves.length);
     });
   });
 };
@@ -188,8 +205,38 @@ function shareGame(): void {
   });
 }
 
+/**
+ * Passes on the result of a daily game with a link to the page, where friends get the same board
+ * from the Daily puzzle button. Only the optimum already shown is used: waiting for the solver
+ * would take away the click that a share sheet needs.
+ */
+function shareResult(): Promise<string> {
+  const game = store.getState();
+  if (game.day === undefined) return Promise.resolve('');
+  const optimum = knownOptimum?.game === game ? knownOptimum.moves : undefined;
+  const { moves, assisted, accumulatedMs: timeMs } = game;
+  const known = optimum === undefined ? {} : { optimum };
+  const text = dailyResult({ day: game.day, timeMs, moves, assisted, ...known });
+  const url = location.origin + location.pathname;
+  return share({ title: document.title, text, url }, browserShareEnv()).then((outcome) => {
+    if (outcome === 'copied') return 'Result copied to the clipboard.';
+    return outcome === 'failed' ? `Copy your result to share it: ${text} ${url}` : '';
+  });
+}
+
+/** The daily line follows the wall clock, so it is redrawn every second and on every change. */
+const showDaily = (): void => {
+  const { day } = store.getState();
+  const wallClock = Date.now();
+  header.showDaily(
+    day === undefined ? '' : dailyStatus(day, utcDay(wallClock), msUntilNextDay(wallClock)),
+  );
+};
+setInterval(showDaily, 1000);
+
 const show = (state: GameState): void => {
   header.render(state);
+  showDaily();
   const paused = state.status === 'paused';
   board.element.classList.toggle('is-paused', paused);
   // A paused board takes no moves, so it leaves the tab order and the accessibility tree too.
