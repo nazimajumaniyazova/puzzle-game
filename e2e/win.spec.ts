@@ -4,7 +4,9 @@ import { expect, test } from '@playwright/test';
 // 3×3, one move from solved: ArrowLeft slides tile 8 into the blank.
 const NEAR_SOLVED = '3x3.BCDEFGHAI';
 const SAVE_KEY = 'puzzle-game:save:v1';
-const RECORDS_KEY = 'puzzle-game:records:v1';
+const RECORDS_KEY = 'puzzle-game:records:v2';
+/** Where v2.1.0 kept records; the game reads them until it saves under the new key. */
+const LEGACY_RECORDS_KEY = 'puzzle-game:records:v1';
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Solved!' });
 const result = (page: Page, n: number) => dialog(page).getByRole('definition').nth(n);
@@ -68,7 +70,7 @@ test('Play again starts a new game of the same size', async ({ page }) => {
   await expect(page.getByRole('definition').nth(1)).toHaveText('0');
 });
 
-test('compares a win with the best and keeps the better result', async ({ page }) => {
+test('compares a win with the best of v2.1.0 and keeps the better result', async ({ page }) => {
   await page.addInitScript(
     ({ saveKey, recordsKey, board }) => {
       const save = {
@@ -88,7 +90,7 @@ test('compares a win with the best and keeps the better result', async ({ page }
       const records = { version: 1, bests: { '3x3': { timeMs: 3000, moves: 4 } } };
       localStorage.setItem(recordsKey, JSON.stringify(records));
     },
-    { saveKey: SAVE_KEY, recordsKey: RECORDS_KEY, board: NEAR_SOLVED },
+    { saveKey: SAVE_KEY, recordsKey: LEGACY_RECORDS_KEY, board: NEAR_SOLVED },
   );
   await page.goto('./');
   await page.keyboard.press('ArrowLeft');
@@ -96,8 +98,8 @@ test('compares a win with the best and keeps the better result', async ({ page }
   await expect(result(page, 1)).toHaveText('1, new best');
   const stored = await page.evaluate((key) => localStorage.getItem(key), RECORDS_KEY);
   expect(JSON.parse(stored ?? 'null')).toEqual({
-    version: 1,
-    bests: { '3x3': { timeMs: 3000, moves: 1 } },
+    version: 2,
+    records: { classic: { '3x3': { timeMs: 3000, moves: 1, solved: 2 } } },
   });
 });
 
