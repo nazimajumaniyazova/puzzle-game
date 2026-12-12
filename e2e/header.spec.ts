@@ -18,7 +18,7 @@ test('starts with no time, no moves and nothing to undo', async ({ page }) => {
 
 test('starts a new game of the chosen size', async ({ page }) => {
   await page.goto('./');
-  await page.getByLabel('Size').selectOption('3');
+  await page.locator('.header').getByLabel('Size').selectOption('3');
   await expect(page.getByRole('group', { name: 'Board, 4 by 4' })).toBeVisible();
   await page.getByRole('button', { name: 'New game' }).click();
   const board = page.getByRole('group', { name: 'Board, 3 by 3' });
@@ -27,13 +27,13 @@ test('starts a new game of the chosen size', async ({ page }) => {
 
 test('restores the game after a reload', async ({ page }) => {
   await page.goto('./');
-  await page.getByLabel('Size').selectOption('5');
+  await page.locator('.header').getByLabel('Size').selectOption('5');
   await page.getByRole('button', { name: 'New game' }).click();
   const before = await order(page);
   await page.reload();
   await expect(page.getByRole('group', { name: 'Board, 5 by 5' })).toBeVisible();
   expect(await order(page)).toEqual(before);
-  await expect(page.getByLabel('Size')).toHaveValue('5');
+  await expect(page.locator('.header').getByLabel('Size')).toHaveValue('5');
 });
 
 test('says when progress cannot be saved, and the game goes on', async ({ page }) => {

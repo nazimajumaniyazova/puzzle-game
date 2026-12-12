@@ -18,7 +18,7 @@ test('a whole game writes nothing to the console', async ({ page }) => {
   await page.getByLabel('Theme').selectOption('light');
   await page.keyboard.press('ArrowLeft');
   await page.getByRole('button', { name: 'Play again' }).click();
-  await page.getByLabel('Size').selectOption('3');
+  await page.locator('.header').getByLabel('Size').selectOption('3');
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.getByRole('group', { name: 'Board, 3 by 3' })).toBeVisible();
   await page.reload();
