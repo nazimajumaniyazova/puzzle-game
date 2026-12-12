@@ -16,3 +16,5 @@ WCAG
 Katsushika
 Kanagawa
 Édouard
+EXIF
+filechooser

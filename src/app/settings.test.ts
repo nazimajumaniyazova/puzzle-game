@@ -49,6 +49,11 @@ describe('loadSettings and saveSettings', () => {
     // Saved before themes and pictures existed.
     expect(loaded('{"version":1,"sound":false}')).toEqual({ ...DEFAULT_SETTINGS, sound: false });
     expect(loaded('{"version":1,"picture":"mona-lisa","numbers":"no"}')).toEqual(DEFAULT_SETTINGS);
+    // The photo itself lives in IndexedDB; the settings only say that the tiles show it.
+    expect(loaded('{"version":1,"picture":"photo"}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      picture: 'photo',
+    });
     expect(loaded('{"version":1,"picture":"boating","numbers":false}')).toEqual({
       ...DEFAULT_SETTINGS,
       picture: 'boating',
