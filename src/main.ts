@@ -24,6 +24,7 @@ import {
   createBoardView,
   createHeader,
   createLiveRegion,
+  createRecordsDialog,
   createSound,
   createWinDialog,
   describeHint,
@@ -87,6 +88,9 @@ const header = createHeader({
     const type = store.getState().status === 'paused' ? 'resume' : 'pause';
     store.dispatch({ type, now: now() });
   },
+  showRecords() {
+    recordsDialog.show(records);
+  },
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -117,9 +121,11 @@ const winDialog = createWinDialog({
     if (!board.element.contains(document.activeElement)) board.focus();
   },
 });
+// Opened from its button, so the browser returns focus there when it closes.
+const recordsDialog = createRecordsDialog();
 const live = createLiveRegion();
 const assistant = createAssistant(createSolverClient());
-app.append(header.element, board.element, live.element, winDialog.element);
+app.append(header.element, board.element, live.element, winDialog.element, recordsDialog.element);
 
 const loadedRecords = loadRecords();
 let records: Records = loadedRecords.ok ? loadedRecords.records : {};

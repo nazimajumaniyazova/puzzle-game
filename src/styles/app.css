@@ -192,6 +192,30 @@ body {
   font-weight: 700;
 }
 
+/* Best results: a table per mode, numbers lined up. */
+.records-table {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.records-table caption {
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+  text-align: start;
+}
+
+.records-table th,
+.records-table td {
+  padding: var(--space-1) var(--space-2);
+  text-align: end;
+}
+
+.records-table th:first-child {
+  text-align: start;
+}
+
 .dialog-note {
   margin: var(--space-3) 0 0;
 }

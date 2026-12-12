@@ -20,6 +20,7 @@ export interface HeaderActions {
   hint(): void;
   solve(): void;
   togglePause(): void;
+  showRecords(): void;
   toggleSound(): void;
   setTheme(theme: Theme): void;
 }
@@ -118,6 +119,10 @@ export function createHeader(actions: HeaderActions): HeaderView {
     actions.togglePause();
   });
 
+  const records = button('Records', () => {
+    actions.showRecords();
+  });
+
   // A toggle button: aria-pressed tells screen readers whether sound is on, the name stays the same.
   const sound = button('Sound', () => {
     actions.toggleSound();
@@ -138,7 +143,19 @@ export function createHeader(actions: HeaderActions): HeaderView {
   themeLabel.append(theme);
 
   const controls = create('div', 'controls');
-  controls.append(sizeLabel, newGame, share, undo, redo, hint, solve, pause, sound, themeLabel);
+  controls.append(
+    sizeLabel,
+    newGame,
+    share,
+    undo,
+    redo,
+    hint,
+    solve,
+    pause,
+    records,
+    sound,
+    themeLabel,
+  );
 
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');

@@ -10,6 +10,7 @@ export { createHeader } from './header';
 export type { InputHandlers } from './input';
 export { bindInput } from './input';
 export type { Command } from './input-map';
+export { createRecordsDialog } from './records-dialog';
 export { createSound, isMove } from './sound';
 export type { Theme } from './theme';
 export { applyTheme, THEMES } from './theme';

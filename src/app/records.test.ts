@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { FakeStorage } from '../../test/fake-storage';
 import type { Records } from '../core/index';
-import { loadRecords, RECORDS_KEY, saveRecords } from './records';
+import { LEGACY_RECORDS_KEY, loadRecords, RECORDS_KEY, saveRecords } from './records';
 
-const RECORDS: Records = { '4x4': { timeMs: 90_000, moves: 120 } };
+const RECORDS: Records = { classic: { '4x4': { timeMs: 90_000, moves: 120, solved: 3 } } };
 
 describe('loadRecords and saveRecords', () => {
   it('load what was saved', () => {
@@ -33,5 +33,16 @@ describe('loadRecords and saveRecords', () => {
     expect(loadRecords(null)).toEqual({ ok: false, reason: 'unavailable' });
     expect(saveRecords(RECORDS, storage)).toBe(false);
     expect(saveRecords(RECORDS, null)).toBe(false);
+  });
+
+  it('read the records of v2.1.0 from their old key until new ones are saved', () => {
+    const storage = new FakeStorage();
+    storage.setItem(LEGACY_RECORDS_KEY, '{"version":1,"bests":{"4x4":{"timeMs":9,"moves":12}}}');
+    expect(loadRecords(storage)).toEqual({
+      ok: true,
+      records: { classic: { '4x4': { timeMs: 9, moves: 12, solved: 1 } } },
+    });
+    expect(saveRecords(RECORDS, storage)).toBe(true);
+    expect(loadRecords(storage)).toEqual({ ok: true, records: RECORDS });
   });
 });
