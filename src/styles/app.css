@@ -125,6 +125,9 @@ body {
   background: var(--color-board);
   container-type: inline-size;
 
+  /* Peek lays the picture over the board. */
+  position: relative;
+
   /* Swipes move tiles, so the page must not scroll or zoom under the finger. */
   touch-action: none;
 }
@@ -159,6 +162,43 @@ body {
   z-index: 1;
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-width);
+}
+
+/*
+ * Picture mode: each tile shows the part of the picture that belongs in its solved cell. The
+ * picture is scaled to the whole board, so a tile in column x shows x/(cols − 1) of the way across.
+ */
+.board.has-picture .tile {
+  display: grid;
+  place-items: start;
+  padding: var(--space-1);
+  background-image: var(--picture);
+  background-position: calc(var(--x) * 100% / (var(--cols) - 1))
+    calc(var(--y) * 100% / (var(--rows) - 1));
+  background-size: calc(var(--cols) * 100%) calc(var(--rows) * 100%);
+  color: var(--color-picture-text);
+  font-size: calc(24cqi / var(--cols));
+  text-shadow:
+    0 0 var(--space-1) var(--color-picture-halo),
+    0 0 var(--space-1) var(--color-picture-halo);
+}
+
+/* The number stays in the accessible name (aria-label); only its ink goes. */
+.board.hides-numbers .tile {
+  color: transparent;
+  text-shadow: none;
+}
+
+/* Peek: the whole picture over the board. Clicks pass through, and a move ends the peek. */
+.board.is-peeking::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-1);
+  border-radius: var(--radius);
+  background-image: var(--picture);
+  background-size: cover;
+  pointer-events: none;
 }
 
 /* The win screen: a native modal dialog over a dimmed page. */
@@ -285,4 +325,40 @@ body {
 /* A 4×4 solution is up to 80 tile numbers in one line of text: it wraps at any comma. */
 .lab-solution {
   overflow-wrap: anywhere;
+}
+
+/* The picture chooser: one radio per choice, with a preview of each painting. */
+.picture-options {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picture-options legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.picture-option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  cursor: pointer;
+}
+
+.picture-thumb {
+  border-radius: var(--radius);
+}
+
+.picture-numbers {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+.picture-option input:focus-visible,
+.picture-numbers input:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-width);
 }

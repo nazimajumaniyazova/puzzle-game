@@ -19,6 +19,10 @@
 
   /* The hint ring on a tile: at least 3:1 against --color-tile, and unlike the focus outline. */
   --color-hint: light-dark(#102226, #f4f7f8);
+
+  /* A number on a picture: light text in a dark halo reads on any part of a painting. */
+  --color-picture-text: light-dark(#fff, #fff);
+  --color-picture-halo: light-dark(#000, #000);
   --color-button: light-dark(#e1e9eb, #333);
   --color-button-text: light-dark(#16323a, #e6f4f6);
   --color-backdrop: rgb(0 0 0 / 60%);
