@@ -3,6 +3,7 @@
  */
 export type { DecodeError, DecodeResult } from './codec';
 export { decodePuzzle, encodePuzzle } from './codec';
+export { dailyPuzzle, msUntilNextDay, utcDay } from './daily';
 export type { GameAction, GameMode, GameState } from './game';
 export { createGame, elapsedMs, gameReducer } from './game';
 export {

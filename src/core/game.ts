@@ -7,6 +7,8 @@ export type GameMode = 'classic' | 'daily' | 'shared';
 
 interface GameFields {
   readonly mode: GameMode;
+  /** The UTC date (YYYY-MM-DD) of a daily puzzle, which the result names; absent otherwise. */
+  readonly day?: string;
   readonly start: PuzzleState;
   readonly board: PuzzleState;
   /** Boards before the current one, oldest first; undo pops from the end. */
@@ -36,6 +38,7 @@ export type GameAction =
       readonly type: 'newGame';
       readonly board: PuzzleState;
       readonly mode: GameMode;
+      readonly day?: string;
       readonly now: number;
     }
   | { readonly type: 'move'; readonly tile: Tile; readonly now: number }
@@ -50,10 +53,11 @@ export type GameAction =
   | { readonly type: 'assist' };
 
 /** A new game in `ready` status: the clock starts with the first move. */
-export function createGame(board: PuzzleState, mode: GameMode): GameState {
+export function createGame(board: PuzzleState, mode: GameMode, day?: string): GameState {
   return {
     status: 'ready',
     mode,
+    ...(day === undefined ? {} : { day }),
     start: board,
     board,
     past: [],
@@ -75,6 +79,7 @@ export function elapsedMs(state: GameState, now: number): number {
 /** The shared fields without the status and clock, to build a state with another status. */
 const fieldsOf = (state: GameState): GameFields => ({
   mode: state.mode,
+  ...(state.day === undefined ? {} : { day: state.day }),
   start: state.start,
   board: state.board,
   past: state.past,
@@ -129,7 +134,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // Boards from links and saves reach here too; a bad one must not replace a game.
       const { board } = action;
       const playable = isValid(board) && isSolvable(board) && !isSolved(board);
-      return playable ? createGame(board, action.mode) : state;
+      return playable ? createGame(board, action.mode, action.day) : state;
     }
     case 'move':
       return play(state, move(state.board, action.tile), action.now);
