@@ -1,6 +1,7 @@
 currentcolor
 cyrb
 Felner
+Hinnant
 iconmonstr
 Jumaniyazova
 Kenney

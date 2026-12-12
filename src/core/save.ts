@@ -12,6 +12,8 @@ import type { PuzzleState } from './types';
 interface SaveData {
   readonly version: 1;
   readonly mode: GameMode;
+  /** Only in a daily game, which always has one. */
+  readonly day?: string;
   /** Never 'playing' when written by `toSave`; `fromSave` rejects it. */
   readonly status: GameState['status'];
   readonly start: string;
@@ -34,6 +36,9 @@ const isMode = (value: unknown): value is GameMode => MODES.has(value);
 const isSavedStatus = (value: unknown): value is 'ready' | 'paused' | 'solved' =>
   SAVED_STATUSES.has(value);
 
+const isDay = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 
@@ -46,6 +51,7 @@ export function toSave(game: GameState, now: number): SaveData {
   return {
     version: 1,
     mode: state.mode,
+    ...(state.day === undefined ? {} : { day: state.day }),
     status: state.status,
     start: encodePuzzle(state.start),
     board: encodePuzzle(state.board),
@@ -90,6 +96,9 @@ export function fromSave(value: unknown): LoadResult {
   if (save.version !== 1 || !isMode(mode) || !isSavedStatus(status)) return failed;
   if (!isCount(moves) || !isDuration(accumulatedMs) || !isCount(hints)) return failed;
   if (typeof assisted !== 'boolean') return failed;
+  // A daily game names its day in the result; no other game has one.
+  const { day } = save;
+  if (mode === 'daily' ? !isDay(day) : day !== undefined) return failed;
 
   const start = readBoard(save.start);
   if (start === undefined) return failed;
@@ -102,5 +111,6 @@ export function fromSave(value: unknown): LoadResult {
   if (past === undefined || future === undefined || board === undefined) return failed;
 
   const fields = { mode, start, board, past, future, moves, accumulatedMs, hints, assisted };
+  if (isDay(day)) return { ok: true, state: { ...fields, day, status } };
   return { ok: true, state: { ...fields, status } };
 }
