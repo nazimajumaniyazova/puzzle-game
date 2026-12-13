@@ -1,11 +1,20 @@
 # Assets
 
-Third-party files shipped with the game and where they come from: none at the moment.
+Third-party files shipped with the game and where they come from.
 `test/assets.test.ts` fails if an image, sound or font in `public/` is not named here.
 
-| File                 | Source                 | License                      |
-| -------------------- | ---------------------- | ---------------------------- |
-| `public/favicon.svg` | Drawn for this project | The repository's MIT license |
+| File                                                         | Source                                                                                                                                 | License                      |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `public/favicon.svg`                                         | Drawn for this project                                                                                                                 | The repository's MIT license |
+| `public/pictures/great-wave.webp`, `great-wave-thumb.webp`   | Katsushika Hokusai, _Under the Wave off Kanagawa_, ca. 1830–32, [The Met 45434](https://www.metmuseum.org/art/collection/search/45434) | CC0 (The Met Open Access)    |
+| `public/pictures/wheat-field.webp`, `wheat-field-thumb.webp` | Vincent van Gogh, _Wheat Field with Cypresses_, 1889, [The Met 436535](https://www.metmuseum.org/art/collection/search/436535)         | CC0 (The Met Open Access)    |
+| `public/pictures/irises.webp`, `irises-thumb.webp`           | Vincent van Gogh, _Irises_, 1890, [The Met 436528](https://www.metmuseum.org/art/collection/search/436528)                             | CC0 (The Met Open Access)    |
+| `public/pictures/boating.webp`, `boating-thumb.webp`         | Édouard Manet, _Boating_, 1874, [The Met 436947](https://www.metmuseum.org/art/collection/search/436947)                               | CC0 (The Met Open Access)    |
+
+The pictures were made from The Met's full-size downloads: cropped to a square (left, top and
+side in pixels of the original: Great Wave 170, 0, 2594; Wheat Field 910, 110, 2960; Irises 415,
+0, 3172; Boating 600, 150, 2780), scaled to 1024 × 1024 and saved as WebP at quality 80 with
+ffmpeg; the previews are the same squares at 128 × 128, quality 75.
 
 The move sound is a tone made in code with Web Audio (ADR-0006), so the game ships no sound file.
 

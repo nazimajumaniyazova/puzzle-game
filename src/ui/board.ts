@@ -17,6 +17,13 @@ export interface BoardView {
   focus(): void;
   /** Marks the tile a hint names, or clears the mark. */
   showHint(tile: Tile | undefined): void;
+  /**
+   * Cuts a loaded picture across the tiles, or goes back to plain numbered tiles. `numbers` says
+   * whether the tiles still show their numbers on top.
+   */
+  showPicture(url: string | undefined, numbers: boolean): void;
+  /** Lays the whole picture over the board, or takes it away. */
+  peek(on: boolean): void;
 }
 
 /**
@@ -48,6 +55,9 @@ export function createBoardView(): BoardView {
         node.className = 'tile';
         node.dataset['tile'] = String(tile);
         node.textContent = String(tile);
+        // The tile's cell on the solved board: the part of a picture it carries.
+        node.style.setProperty('--x', String((tile - 1) % board.cols));
+        node.style.setProperty('--y', String(Math.floor((tile - 1) / board.cols)));
       } else {
         node.className = 'blank';
         node.setAttribute('aria-hidden', 'true');
@@ -126,5 +136,17 @@ export function createBoardView(): BoardView {
     hinted?.classList.add('is-hinted');
   };
 
-  return { element, render, focus, showHint };
+  const showPicture = (url: string | undefined, numbers: boolean): void => {
+    element.classList.toggle('has-picture', url !== undefined);
+    element.classList.toggle('hides-numbers', url !== undefined && !numbers);
+    // Absolute, because a url() inside a custom property resolves against the stylesheet.
+    if (url === undefined) element.style.removeProperty('--picture');
+    else element.style.setProperty('--picture', `url("${new URL(url, document.baseURI).href}")`);
+  };
+
+  const peek = (on: boolean): void => {
+    element.classList.toggle('is-peeking', on);
+  };
+
+  return { element, render, focus, showHint, showPicture, peek };
 }

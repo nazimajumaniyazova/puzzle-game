@@ -37,6 +37,16 @@ test('the win dialog has no axe violations', async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test('the picture chooser and a picture board have no axe violations', async ({ page }) => {
+  await page.goto(NEAR_SOLVED);
+  await page.getByRole('button', { name: 'Picture' }).click();
+  await page.getByRole('radio', { name: /The Great Wave/ }).check();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Peek' }).click();
+  await expectNoViolations(page);
+});
+
 test('a screen reader hears moves, undo, the win, pause and a new game', async ({ page }) => {
   await page.goto(NEAR_SOLVED);
   await page.keyboard.press('ArrowRight');
@@ -53,7 +63,7 @@ test('a screen reader hears moves, undo, the win, pause and a new game', async (
 test('Tab reaches every control and tile, and each shows a focus ring', async ({ page }) => {
   await page.goto('./');
   const reached: { name: string; outline: string }[] = [];
-  for (let i = 0; i < 28; i += 1) {
+  for (let i = 0; i < 29; i += 1) {
     await page.keyboard.press('Tab');
     reached.push(
       await page.evaluate(() => {
@@ -65,7 +75,7 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     );
   }
   const names = reached.map(({ name }) => name);
-  expect(names.slice(0, 13)).toEqual([
+  expect(names.slice(0, 14)).toEqual([
     expect.stringContaining('3×3'),
     'New game',
     'Daily puzzle',
@@ -77,11 +87,12 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     'Pause',
     'Records',
     'Lab',
+    'Picture',
     'Sound',
     expect.stringContaining('System'),
   ]);
   // Then the 15 tiles, named by number and place.
-  expect(names.slice(13).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
+  expect(names.slice(14).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
   expect(reached.every(({ outline }) => outline === 'solid')).toBe(true);
 });
 
@@ -94,7 +105,10 @@ test.describe('at 320 px wide', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBe(0);
-    const controls = page.locator('.header :is(button, select), .board button');
+    // Visible ones: Peek stays hidden until the tiles show a picture.
+    const controls = page.locator('.header :is(button, select), .board button').filter({
+      visible: true,
+    });
     for (const control of await controls.all()) {
       const box = await control.boundingBox();
       expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);

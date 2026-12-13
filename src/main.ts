@@ -1,6 +1,7 @@
 import { createAssistant, OPTIMUM_BUDGET_MS } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
+import { browserPhotoStore, deletePhoto, loadPhoto, savePhoto } from './app/photo';
 import { loadRecords, saveRecords } from './app/records';
 import { playMoves, replay } from './app/replay';
 import { loadSettings, saveSettings } from './app/settings';
@@ -19,7 +20,7 @@ import {
   recordWin,
   utcDay,
 } from './core/index';
-import type { SoundState } from './ui/index';
+import type { PictureChoice, SoundState } from './ui/index';
 import {
   announce,
   applyTheme,
@@ -28,6 +29,7 @@ import {
   createHeader,
   createLabDialog,
   createLiveRegion,
+  createPictureDialog,
   createRecordsDialog,
   createSound,
   createWinDialog,
@@ -36,6 +38,8 @@ import {
   describeHint,
   isMove,
   linkErrorNotice,
+  pictureUrl,
+  squarePhoto,
 } from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
@@ -107,6 +111,16 @@ const header = createHeader({
     if (store.getState().status === 'playing') store.dispatch({ type: 'pause', now: now() });
     labDialog.show(store.getState().board);
   },
+  showPictures() {
+    pictureDialog.show(pictureState());
+    // The kept photo is read on first need, so a player who never picks one never opens IndexedDB.
+    void readPhoto().then(() => {
+      pictureDialog.update(pictureState());
+    });
+  },
+  togglePeek() {
+    setPeek(!peeking);
+  },
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -152,6 +166,33 @@ const labDialog = createLabDialog({
     return answer.status === 'solved' && answer.optimal ? answer.moves : undefined;
   },
 });
+const pictureDialog = createPictureDialog({
+  choose(picture) {
+    choosePicture(picture);
+  },
+  showNumbers(numbers) {
+    settings = { ...settings, numbers };
+    saveSettings(settings);
+    board.showPicture(shownPicture, numbers);
+  },
+  async usePhoto(file) {
+    const photo = await squarePhoto(file);
+    if (photo === undefined) return 'This file could not be read as a picture.';
+    setPhoto(photo);
+    choosePicture('photo');
+    return (await savePhoto(photos, photo))
+      ? 'Your photo is on the tiles.'
+      : 'Your photo is on the tiles, but this browser cannot keep it after a reload.';
+  },
+  async forgetPhoto() {
+    const forgotten = await deletePhoto(photos);
+    setPhoto(undefined);
+    if (settings.picture === 'photo') choosePicture('none');
+    return forgotten
+      ? 'Your photo is forgotten.'
+      : 'Your photo could not be removed from this browser. Clearing the site data removes it.';
+  },
+});
 const live = createLiveRegion();
 const assistant = createAssistant(solver);
 app.append(
@@ -161,7 +202,95 @@ app.append(
   winDialog.element,
   recordsDialog.element,
   labDialog.element,
+  pictureDialog.element,
 );
+
+/** The picture on the tiles once it has loaded; undefined while they show numbers alone. */
+let shownPicture: string | undefined;
+const photos = browserPhotoStore();
+/** The player's photo as an object URL, once read from IndexedDB or chosen. */
+let photoUrl: string | undefined;
+let photoRead: Promise<void> | undefined;
+// Counts photos chosen or forgotten, so a slow read of the kept one cannot undo them.
+let photoChanges = 0;
+
+const pictureState = () => ({ ...settings, photo: photoUrl });
+
+const setPhoto = (photo: Blob | undefined): void => {
+  // The old URL would otherwise keep the old photo in memory until the page closes.
+  if (photoUrl !== undefined) URL.revokeObjectURL(photoUrl);
+  photoUrl = photo === undefined ? undefined : URL.createObjectURL(photo);
+  photoChanges += 1;
+  photoRead = Promise.resolve();
+  pictureDialog.update(pictureState());
+};
+
+const readPhoto = (): Promise<void> => {
+  if (photoRead === undefined) {
+    const changes = photoChanges;
+    photoRead = loadPhoto(photos).then((read) => {
+      if (read.ok && changes === photoChanges) setPhoto(read.photo);
+    });
+  }
+  return photoRead;
+};
+
+const choosePicture = (picture: PictureChoice): void => {
+  settings = { ...settings, picture };
+  saveSettings(settings);
+  pictureDialog.update(pictureState());
+  showPicture();
+};
+let peeking = false;
+// Counts choices, so a slow picture that loads after the player chose another is dropped.
+let pictureChoices = 0;
+
+const setPeek = (on: boolean): void => {
+  peeking = on && shownPicture !== undefined;
+  board.peek(peeking);
+  header.showPeek(shownPicture !== undefined, peeking);
+};
+
+/**
+ * Puts the chosen picture on the tiles once the browser has it. Until then, and if it cannot be
+ * loaded (offline, for example), the tiles keep their numbers, so the game stays playable.
+ */
+function showPicture(): void {
+  const { picture } = settings;
+  pictureChoices += 1;
+  const choice = pictureChoices;
+  const current = (): boolean => choice === pictureChoices;
+  const shown = (url: string | undefined): void => {
+    shownPicture = url;
+    // Read now, not at the choice: the player may have changed it while the picture loaded.
+    board.showPicture(url, settings.numbers);
+    setPeek(false);
+  };
+  if (picture === 'none') {
+    shown(undefined);
+    return;
+  }
+  const source =
+    picture === 'photo' ? readPhoto().then(() => photoUrl) : Promise.resolve(pictureUrl(picture));
+  void source.then(async (url) => {
+    if (!current()) return;
+    if (url === undefined) {
+      // Cleared with the site data, or never kept because the browser refused.
+      choosePicture('none');
+      header.showNotice('Your photo is no longer in this browser, so the tiles show numbers.');
+      return;
+    }
+    const image = new Image();
+    image.src = url;
+    const loaded = await image.decode().then(
+      () => true,
+      () => false,
+    );
+    if (!current()) return;
+    shown(loaded ? url : undefined);
+    if (!loaded) header.showNotice('The picture could not be loaded, so the tiles show numbers.');
+  });
+}
 
 /** The optimum shown in the win dialog, kept for the shared result; it belongs to that game. */
 let knownOptimum: { readonly game: GameState; readonly moves: number } | undefined;
@@ -327,6 +456,7 @@ function solveForMe(): void {
 }
 
 show(store.getState());
+showPicture();
 assistant.observe(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
@@ -347,10 +477,11 @@ store.subscribe((next, prev) => {
   // here, not before the solver's next move: a pause and resume between two of its moves would
   // leave nothing to see then.
   if (!solverMoving && (next.board !== prev.board || next.status === 'paused')) solving?.stop();
-  // A hint is about one board; any move, a new game or a pause ends it.
+  // A hint is about one board; any move, a new game or a pause ends it, and a peek with it.
   if (next.board !== prev.board || next.status === 'paused') {
     board.showHint(undefined);
     header.showHint('');
+    if (peeking) setPeek(false);
   }
   if (next.board === prev.board) return;
   const landed = board.render(next.board);

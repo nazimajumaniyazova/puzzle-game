@@ -13,3 +13,8 @@ nums
 PRNG
 WASD
 WCAG
+Katsushika
+Kanagawa
+Édouard
+EXIF
+filechooser
