@@ -348,8 +348,14 @@ body {
   cursor: pointer;
 }
 
+/* "My photo" is hidden until there is one; the hidden attribute alone loses to display: flex. */
+.picture-option[hidden] {
+  display: none;
+}
+
 .picture-thumb {
   border-radius: var(--radius);
+  object-fit: cover;
 }
 
 .picture-numbers {
