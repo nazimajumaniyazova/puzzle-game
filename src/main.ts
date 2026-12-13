@@ -28,6 +28,7 @@ import {
   createHeader,
   createLabDialog,
   createLiveRegion,
+  createPictureDialog,
   createRecordsDialog,
   createSound,
   createWinDialog,
@@ -36,6 +37,7 @@ import {
   describeHint,
   isMove,
   linkErrorNotice,
+  pictureUrl,
 } from './ui/index';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
@@ -107,6 +109,12 @@ const header = createHeader({
     if (store.getState().status === 'playing') store.dispatch({ type: 'pause', now: now() });
     labDialog.show(store.getState().board);
   },
+  showPictures() {
+    pictureDialog.show(settings);
+  },
+  togglePeek() {
+    setPeek(!peeking);
+  },
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -152,6 +160,18 @@ const labDialog = createLabDialog({
     return answer.status === 'solved' && answer.optimal ? answer.moves : undefined;
   },
 });
+const pictureDialog = createPictureDialog({
+  choose(picture) {
+    settings = { ...settings, picture };
+    saveSettings(settings);
+    showPicture();
+  },
+  showNumbers(numbers) {
+    settings = { ...settings, numbers };
+    saveSettings(settings);
+    board.showPicture(shownPicture, numbers);
+  },
+});
 const live = createLiveRegion();
 const assistant = createAssistant(solver);
 app.append(
@@ -161,7 +181,53 @@ app.append(
   winDialog.element,
   recordsDialog.element,
   labDialog.element,
+  pictureDialog.element,
 );
+
+/** The picture on the tiles once it has loaded; undefined while they show numbers alone. */
+let shownPicture: string | undefined;
+let peeking = false;
+// Counts choices, so a slow picture that loads after the player chose another is dropped.
+let pictureChoices = 0;
+
+const setPeek = (on: boolean): void => {
+  peeking = on && shownPicture !== undefined;
+  board.peek(peeking);
+  header.showPeek(shownPicture !== undefined, peeking);
+};
+
+/**
+ * Puts the chosen picture on the tiles once the browser has it. Until then, and if it cannot be
+ * loaded (offline, for example), the tiles keep their numbers, so the game stays playable.
+ */
+function showPicture(): void {
+  const { picture } = settings;
+  pictureChoices += 1;
+  const choice = pictureChoices;
+  const shown = (url: string | undefined): void => {
+    shownPicture = url;
+    // Read now, not at the choice: the player may have changed it while the picture loaded.
+    board.showPicture(url, settings.numbers);
+    setPeek(false);
+  };
+  if (picture === 'none') {
+    shown(undefined);
+    return;
+  }
+  const url = pictureUrl(picture);
+  const image = new Image();
+  image.src = url;
+  void image.decode().then(
+    () => {
+      if (choice === pictureChoices) shown(url);
+    },
+    () => {
+      if (choice !== pictureChoices) return;
+      shown(undefined);
+      header.showNotice('The picture could not be loaded, so the tiles show numbers.');
+    },
+  );
+}
 
 /** The optimum shown in the win dialog, kept for the shared result; it belongs to that game. */
 let knownOptimum: { readonly game: GameState; readonly moves: number } | undefined;
@@ -327,6 +393,7 @@ function solveForMe(): void {
 }
 
 show(store.getState());
+showPicture();
 assistant.observe(store.getState());
 void board.render(store.getState().board);
 store.subscribe((next, prev) => {
@@ -347,10 +414,11 @@ store.subscribe((next, prev) => {
   // here, not before the solver's next move: a pause and resume between two of its moves would
   // leave nothing to see then.
   if (!solverMoving && (next.board !== prev.board || next.status === 'paused')) solving?.stop();
-  // A hint is about one board; any move, a new game or a pause ends it.
+  // A hint is about one board; any move, a new game or a pause ends it, and a peek with it.
   if (next.board !== prev.board || next.status === 'paused') {
     board.showHint(undefined);
     header.showHint('');
+    if (peeking) setPeek(false);
   }
   if (next.board === prev.board) return;
   const landed = board.render(next.board);

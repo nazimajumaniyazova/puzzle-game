@@ -13,3 +13,6 @@ nums
 PRNG
 WASD
 WCAG
+Katsushika
+Kanagawa
+Édouard
