@@ -1,6 +1,7 @@
 import { createAssistant, OPTIMUM_BUDGET_MS } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
+import { keepOffline } from './app/offline';
 import { browserPhotoStore, deletePhoto, loadPhoto, savePhoto } from './app/photo';
 import { loadRecords, saveRecords } from './app/records';
 import { playMoves, replay } from './app/replay';
@@ -194,6 +195,17 @@ const pictureDialog = createPictureDialog({
   },
 });
 const live = createLiveRegion();
+// Only the production build has sw.js; in development the dev server reloads modules itself.
+const offline = keepOffline(new URL('sw.js', document.baseURI).href, {
+  container:
+    import.meta.env.PROD && 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
+  reload() {
+    location.reload();
+  },
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') offline.check();
+});
 const assistant = createAssistant(solver);
 app.append(
   header.element,
@@ -459,7 +471,7 @@ show(store.getState());
 showPicture();
 assistant.observe(store.getState());
 void board.render(store.getState().board);
-store.subscribe((next, prev) => {
+store.subscribe((next, prev, action) => {
   show(next);
   const said = announce(prev, next);
   if (said !== null) live.say(said);
@@ -483,6 +495,9 @@ store.subscribe((next, prev) => {
     header.showHint('');
     if (peeking) setPeek(false);
   }
+  // A new version of the game may take over now, between two games. The reload waits for the new
+  // worker to activate, long after autosave has stored this change, so the same board comes back.
+  if (action.type === 'newGame') offline.newGame();
   if (next.board === prev.board) return;
   const landed = board.render(next.board);
   if (next.status === 'solved' && prev.status !== 'solved') celebrate(next, landed);
