@@ -50,6 +50,26 @@ itself and from one unsolvable board), so every solvable board is equally likely
 test checks that count on every permutation up to 3×3. The reasoning is in
 [ADR-0002](docs/adr/0002-board-generation.md).
 
+## Lighthouse
+
+Audited by hand on the deployed game (v2.3.0) on 2026-12-14 with Lighthouse 13.8.0, three runs
+for each profile; every run gave the same scores.
+
+| Category         | Mobile | Desktop |
+| ---------------- | -----: | ------: |
+| Performance      |    100 |      99 |
+| Accessibility    |    100 |     100 |
+| Best Practices   |    100 |     100 |
+| SEO              |    100 |     100 |
+| Agentic Browsing |    100 |      97 |
+
+Mobile loads its largest content in 1.0 s with 20 ms of blocking time and no layout shift. On
+desktop the page shifts once (CLS 0.08, under the 0.1 that counts as good): the page centers the
+game vertically, and before the script runs it holds only the title, so the title moves up when
+the board and controls arrive. That one shift costs the point in Performance and the three in
+Agentic Browsing. GitHub Pages has no preview deploys, so there is no Lighthouse CI; the audit is
+repeated by hand before a release.
+
 ## Run it locally
 
 Needs Node (version in `.nvmrc`) and pnpm.
