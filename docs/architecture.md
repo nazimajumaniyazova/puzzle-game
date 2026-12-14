@@ -9,7 +9,7 @@ together. The reasons behind each choice are in the [ADRs](adr/README.md).
 flowchart TD
   app["app<br/>store, effects, bootstrap"]
   ui["ui<br/>render, animation, input, dialogs, sound"]
-  solver["solver<br/>search algorithms (stage 4)"]
+  solver["solver<br/>IDA*, pattern databases, constructive"]
   worker["solver/worker.ts<br/>Web Worker wrapper"]
   core["core<br/>pure game logic"]
 
@@ -24,7 +24,7 @@ flowchart TD
 | Layer        | Contents                                               | May use                  |
 | ------------ | ------------------------------------------------------ | ------------------------ |
 | `src/core`   | Board model, solvability, shuffle, reducer, codec      | nothing                  |
-| `src/solver` | Optimal and fallback solvers (stage 4)                 | `core`                   |
+| `src/solver` | Optimal and fallback solvers                           | `core`                   |
 | `src/ui`     | DOM rendering, animation, input, dialogs, sound        | `core`                   |
 | `src/app`    | Store, effects (timer, storage, URL, worker), start-up | `core`, `ui`, the worker |
 
@@ -83,7 +83,7 @@ flowchart LR
   `elapsedMs(state, now)` is a pure function, and the on-screen timer is an effect.
 - **Effects live at the edge.** The store (about 40 lines: `getState`, `dispatch`,
   `subscribe`) calls subscribers with `(next, prev, action)`. Rendering, the timer, autosave, sound
-  and the solver worker are subscribers in `app` and `ui` (stage 3 and 4).
+  and the solver worker are subscribers in `app` and `ui`.
 - **Boards from outside are checked.** Links and saves pass through `decodePuzzle` and `fromSave`;
   the reducer also ignores a `newGame` with a board that is malformed, unsolvable or solved.
 
