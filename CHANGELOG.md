@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.1](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.0...v2.3.1) (2026-12-14)
+
+
+### Documentation
+
+* **repo:** add the lighthouse scores of the deployed game ([#134](https://github.com/nazimajumaniyazova/puzzle-game/issues/134)) ([b81be0f](https://github.com/nazimajumaniyazova/puzzle-game/commit/b81be0f973a90a484545f02dc24d5d21aaaf477e)), closes [#127](https://github.com/nazimajumaniyazova/puzzle-game/issues/127)
+* **repo:** rewrite the readme for the finished game ([#136](https://github.com/nazimajumaniyazova/puzzle-game/issues/136)) ([fed4352](https://github.com/nazimajumaniyazova/puzzle-game/commit/fed4352fc7ba58c4b824fb223bc7607a51b1756f)), closes [#128](https://github.com/nazimajumaniyazova/puzzle-game/issues/128)
+
 ## [2.3.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.2.0...v2.3.0) (2026-12-14)
 
 
