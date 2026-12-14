@@ -100,10 +100,12 @@ recommendation.
   the list of built files and a build id into it, so the list cannot drift from the build.
 - Each build has its own cache, named after the build id. Activating a new worker deletes the
   caches of older builds; the built-in pictures live in a separate cache that survives updates.
-- A new worker waits until no game is in progress (before the first move, or after a win), then
-  takes over and the page reloads. Autosave keeps the board even if that rule is ever wrong.
+- A new worker waits. It takes over when every tab of the game is closed, as browsers do, or when
+  the player starts a new game; the page then reloads into the new version with that new game,
+  which autosave has already kept. A game in progress, a puzzle link that has just opened and the
+  win dialog are never reloaded away.
 - The manifest is a static file in `public/`. The PNG icons are rendered from `favicon.svg` and
   listed in `ASSETS.md`.
-- The e2e tests reload the page offline and play, and check that an update waits for the end of
-  the game. Service workers are registered only in the production build, so `pnpm dev` behaves as
+- The e2e tests reload the page offline and play, and check that an update waits for the next
+  game. The other e2e tests block service workers, which would hide requests from `page.route`. Service workers are registered only in the production build, so `pnpm dev` behaves as
   before.
