@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.2.0...v2.3.0) (2026-12-14)
+
+
+### Features
+
+* **app:** keep the game playable offline with a service worker ([#133](https://github.com/nazimajumaniyazova/puzzle-game/issues/133)) ([53555af](https://github.com/nazimajumaniyazova/puzzle-game/commit/53555af8df2b1fe2062aaac4ec657157587f0190)), closes [#125](https://github.com/nazimajumaniyazova/puzzle-game/issues/125)
+* **app:** let phones and desktops install the game ([#132](https://github.com/nazimajumaniyazova/puzzle-game/issues/132)) ([317390f](https://github.com/nazimajumaniyazova/puzzle-game/commit/317390f8be925ffde377ccab3de53ecc312d9d8e)), closes [#125](https://github.com/nazimajumaniyazova/puzzle-game/issues/125)
+
+
+### Documentation
+
+* **app:** propose adr-0009 on playing offline and installing ([#129](https://github.com/nazimajumaniyazova/puzzle-game/issues/129)) ([8685918](https://github.com/nazimajumaniyazova/puzzle-game/commit/868591857bf33f4ad2d5430d94e7fcb797655a3a)), closes [#124](https://github.com/nazimajumaniyazova/puzzle-game/issues/124)
+* **app:** record the owner's choice of a hand-written service worker ([#131](https://github.com/nazimajumaniyazova/puzzle-game/issues/131)) ([1ca0c62](https://github.com/nazimajumaniyazova/puzzle-game/commit/1ca0c628ec6947b046374bc9d94bffc2c04050c2)), closes [#124](https://github.com/nazimajumaniyazova/puzzle-game/issues/124)
+
 ## [2.2.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.1.0...v2.2.0) (2026-12-13)
 
 
