@@ -24,4 +24,4 @@ rewritten.
 | [0006](0006-sound-source.md)                      | Where the move sound comes from         | Accepted |
 | [0007](0007-game-name.md)                         | The game's name                         | Accepted |
 | [0008](0008-picture-storage.md)                   | Keeping the player's picture            | Accepted |
-| [0009](0009-offline-and-install.md)               | Playing offline and installing the game | Proposed |
+| [0009](0009-offline-and-install.md)               | Playing offline and installing the game | Accepted |
