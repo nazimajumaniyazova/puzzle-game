@@ -1,7 +1,7 @@
 {
-  // The solver worker: the pure solver plus the worker globals (postMessage, performance). The
-  // pure files are listed again because a composite project must list every file it compiles;
-  // their purity is still checked by tsconfig.core.json.
+  // The solver worker and the service worker (src/sw.ts): the pure solver plus the worker globals
+  // (postMessage, performance, caches). The pure files are listed again because a composite
+  // project must list every file it compiles; their purity is still checked by tsconfig.core.json.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
@@ -9,6 +9,6 @@
     "lib": ["ES2023", "WebWorker"],
     "types": []
   },
-  "include": ["src/core", "src/solver"],
+  "include": ["src/core", "src/solver", "src/sw.ts"],
   "exclude": ["src/**/*.test.ts", "src/**/*.bench.ts"]
 }

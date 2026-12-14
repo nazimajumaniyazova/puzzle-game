@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 
 // Old issue 11: the 2022 game left console.log calls behind. ESLint's no-console rule stops new
 // ones in the source; this test also catches what the browser logs, such as uncaught errors.
+
+// With the service worker, as players have it; blocked, Playwright logs a warning of its own.
+test.use({ serviceWorkers: 'allow' });
+
 test('a whole game writes nothing to the console', async ({ page }) => {
   const messages: string[] = [];
   page.on('console', (message) => messages.push(`${message.type()}: ${message.text()}`));

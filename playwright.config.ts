@@ -11,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${String(port)}/puzzle-game/`,
     trace: 'on-first-retry',
+    // A service worker answers requests before page.route() sees them, which the tests of pictures
+    // and links rely on. e2e/offline.spec.ts turns it back on.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'chrome', use: { ...devices['Desktop Chrome'] } },
