@@ -95,3 +95,20 @@ test('the solver worker starts with the first move of a 4×4 game, not with the 
   await page.keyboard.press('ArrowRight');
   expect((await started).url()).toMatch(/\/assets\/worker-[\w-]+\.js$/);
 });
+
+test('the manifest names the game and icons that load', async ({ page, request }) => {
+  await page.goto('./');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const manifestUrl = new URL(String(href), page.url());
+  // `as`: the manifest is our own file, and the expectations below check the fields it names.
+  const manifest = (await (await request.get(manifestUrl.href)).json()) as {
+    name: string;
+    icons: { src: string }[];
+  };
+  expect(manifest.name).toBe(await page.title());
+  expect(manifest.icons.length).toBeGreaterThan(0);
+  for (const icon of [...manifest.icons, { src: 'apple-touch-icon.png' }]) {
+    const response = await request.get(new URL(icon.src, manifestUrl).href);
+    expect(response.headers()['content-type'], icon.src).toBe('image/png');
+  }
+});
