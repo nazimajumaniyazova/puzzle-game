@@ -1,6 +1,6 @@
 # 0009. Playing offline and installing the game
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Issue: #124
 
@@ -91,8 +91,21 @@ learn and show, A is a sound choice too; its cost is the dependency tree, not co
 
 ## Decision
 
-Pending: the owner's choice.
+Option B, a hand-written service worker, chosen by the owner on 2026-12-14, following the
+recommendation.
 
 ## Consequences
 
-To be written after the decision.
+- `src/sw.ts` is a second build entry, served at the fixed URL `sw.js`. A small Vite plugin writes
+  the list of built files and a build id into it, so the list cannot drift from the build.
+- Each build has its own cache, named after the build id. Activating a new worker deletes the
+  caches of older builds; the built-in pictures live in a separate cache that survives updates.
+- A new worker waits. It takes over when every tab of the game is closed, as browsers do, or when
+  the player starts a new game; the page then reloads into the new version with that new game,
+  which autosave has already kept. A game in progress, a puzzle link that has just opened and the
+  win dialog are never reloaded away.
+- The manifest is a static file in `public/`. The PNG icons are rendered from `favicon.svg` and
+  listed in `ASSETS.md`.
+- The e2e tests reload the page offline and play, and check that an update waits for the next
+  game. The other e2e tests block service workers, which would hide requests from `page.route`. Service workers are registered only in the production build, so `pnpm dev` behaves as
+  before.
