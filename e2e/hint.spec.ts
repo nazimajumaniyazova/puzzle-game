@@ -9,7 +9,7 @@ test('a hint marks the next tile, says why, and ends with the next move', async 
   await page.getByRole('button', { name: 'Hint' }).click();
   await expect(page.locator('.tile.is-hinted')).toHaveText('15');
   await expect(page.locator('.hint')).toHaveText(HINT);
-  await expect(page.locator('.visually-hidden[aria-live="polite"]')).toHaveText(HINT);
+  await expect(page.locator('#app > .visually-hidden[aria-live="polite"]')).toHaveText(HINT);
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('dialog', { name: 'Solved!' })).toBeVisible();

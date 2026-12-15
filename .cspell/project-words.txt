@@ -20,3 +20,4 @@ EXIF
 filechooser
 palettegen
 paletteuse
+describedby

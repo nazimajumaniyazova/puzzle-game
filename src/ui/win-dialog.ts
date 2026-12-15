@@ -42,12 +42,14 @@ const withBest = (value: string, isNew: boolean, best: string | undefined): stri
 /**
  * The win screen on a native modal `<dialog>`: the browser traps focus inside it, closes it on
  * Escape and makes the rest of the page inert, with no code of ours. Its title names it for
- * screen readers.
+ * screen readers, and a summary of the result describes it: focus lands on Play again, so a screen
+ * reader reads the dialog's name and description and nothing else (#142).
  */
 export function createWinDialog(actions: WinDialogActions): WinDialogView {
   const element = document.createElement('dialog');
   element.className = 'dialog';
   element.setAttribute('aria-labelledby', 'win-title');
+  element.setAttribute('aria-describedby', 'win-summary win-note');
 
   const title = document.createElement('h2');
   title.id = 'win-title';
@@ -67,7 +69,23 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   const [, moves] = row('Moves');
   const [optimumTerm, optimum] = row('Optimum');
 
+  // Hidden, so reading the dialog line by line does not meet the result twice: a description
+  // still reads hidden text that it points at.
+  const summary = document.createElement('p');
+  summary.id = 'win-summary';
+  summary.hidden = true;
+
+  // An optimum found after the dialog opened is said here: the page behind a modal dialog is
+  // inert, so the page's own live region is silent while the dialog is open.
+  const spoken = document.createElement('p');
+  spoken.className = 'visually-hidden';
+  spoken.setAttribute('aria-live', 'polite');
+  // True until the task that opened the dialog ends: an optimum known by then goes into the
+  // description, which the screen reader reads on focus, and is not said a second time.
+  let opening = false;
+
   const note = document.createElement('p');
+  note.id = 'win-note';
   note.className = 'dialog-note';
 
   const again = document.createElement('button');
@@ -111,7 +129,7 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   close.textContent = 'Close';
   form.append(again, shareResult, solution, close);
 
-  element.append(title, list, note, shareNote, form);
+  element.append(title, list, summary, note, shareNote, spoken, form);
   element.addEventListener('close', () => {
     actions.closed();
   });
@@ -123,9 +141,19 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
     solution.hidden = count === undefined;
   };
 
+  const describe = (): void => {
+    const parts = [`Time ${time.textContent}.`, `Moves ${moves.textContent}.`];
+    if (!optimum.hidden) parts.push(`Optimum ${optimum.textContent}.`);
+    summary.textContent = parts.join(' ');
+  };
+
   return {
     element,
-    showOptimum: setOptimum,
+    showOptimum(count) {
+      setOptimum(count);
+      if (opening) describe();
+      else spoken.textContent = `Optimum ${String(count)}.`;
+    },
     show({ timeMs, moves: count, result, daily }) {
       setOptimum(undefined);
       shareResult.hidden = !daily;
@@ -141,7 +169,13 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
         ? ''
         : 'Games from a puzzle link, or with hints or Solve for me, do not set records.';
       note.hidden = counted;
+      spoken.textContent = '';
+      describe();
       element.showModal();
+      opening = true;
+      setTimeout(() => {
+        opening = false;
+      });
     },
   };
 }
