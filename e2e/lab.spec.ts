@@ -68,10 +68,12 @@ test('a new size starts from the solved board', async ({ page }) => {
 });
 
 test('time in the Lab does not count as play time', async ({ page }) => {
-  await page.keyboard.press('Escape');
+  // A fixed board, because on a random one with the blank bottom right no arrow key moves a tile.
+  // 3×3 with the last row blank, 7, 8: ArrowLeft moves 7 and starts the game without solving it.
+  await page.goto('./?p=3x3.BCDEFGAHI');
   await page.locator('.board').focus();
   await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('button', { name: '7, row 3, column 1' })).toBeVisible();
   await page.getByRole('button', { name: 'Lab' }).click();
   await lab(page).getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
