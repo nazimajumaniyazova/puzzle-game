@@ -61,6 +61,31 @@ test('shows the result, and focus goes back to the board on close', async ({ pag
   await expect(page.locator('.board .tile').first()).toBeFocused();
 });
 
+// Found with a screen reader (#142): focus lands on Play again, so only the dialog's name and
+// description are read, and without a description the result was skipped.
+test('a screen reader hears the result as the dialog opens', async ({ page }) => {
+  await page.goto(`./?p=${NEAR_SOLVED}`);
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog(page)).toHaveAccessibleDescription(
+    'Time 0:00. Moves 1. Optimum 1. ' +
+      'Games from a puzzle link, or with hints or Solve for me, do not set records.',
+  );
+});
+
+test('a screen reader hears an optimum that arrives after the dialog opened', async ({ page }) => {
+  // The solver's worker loads late, so the optimum comes in while the dialog is already open.
+  await page.route('**/assets/worker-*.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto(`./?p=${NEAR_SOLVED}`);
+  await page.keyboard.press('ArrowLeft');
+  const live = dialog(page).locator('[aria-live="polite"]');
+  await expect(dialog(page)).toBeVisible();
+  await expect(live).toBeEmpty();
+  await expect(live).toHaveText('Optimum 1.');
+});
+
 test('Play again starts a new game of the same size', async ({ page }) => {
   await page.goto(`./?p=${NEAR_SOLVED}`);
   await page.keyboard.press('ArrowLeft');
@@ -120,7 +145,7 @@ test('compares the game with the optimum and plays the optimum back', async ({ p
   await expect(result(page, 2)).toHaveText('1');
   await page.getByRole('button', { name: 'Show optimal solution' }).click();
   await expect(dialog(page)).toBeHidden();
-  const live = page.locator('.visually-hidden[aria-live="polite"]');
+  const live = page.locator('#app > .visually-hidden[aria-live="polite"]');
   await expect(live).toHaveText('Optimal solution, 1 move.');
   // The replay starts from the starting board, where 8 is still in the corner.
   await expect(page.getByRole('button', { name: '8, row 3, column 3' })).toBeVisible();

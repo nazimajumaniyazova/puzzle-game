@@ -13,7 +13,8 @@ const expectNoViolations = async (page: Page): Promise<void> => {
   expect(violations).toEqual([]);
 };
 
-const announcement = (page: Page) => page.locator('.visually-hidden[aria-live="polite"]');
+// The page's live region; the win dialog has its own for an optimum that comes in late.
+const announcement = (page: Page) => page.locator('#app > .visually-hidden[aria-live="polite"]');
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the game screen has no axe violations in the ${colorScheme} theme`, async ({ page }) => {
