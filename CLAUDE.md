@@ -33,6 +33,7 @@ workflow. Every new dependency or abstraction must solve a named problem of _thi
 | `pnpm test` / `pnpm test:coverage`  | Vitest (`FC_NUM_RUNS` sets fast-check runs)        |
 | `pnpm e2e`                          | Playwright against the production build            |
 | `pnpm size`                         | Bundle budget (size-limit) for the last build      |
+| `pnpm demo`                         | Record `docs/demo.gif` for the README (ffmpeg)     |
 
 ## Layers
 
@@ -44,6 +45,7 @@ workflow. Every new dependency or abstraction must solve a named problem of _thi
 | `src/app`    | Glue: store, effects (timer, storage, URL, worker), bootstrap.                         |
 | `src/styles` | `tokens.css` (custom properties, themes) and `app.css`.                                |
 | `public`     | Static files copied into the build as they are: the icon.                              |
+| `scripts`    | Tools run by hand, outside the build: `record-demo.ts` makes the README GIF.           |
 
 Dependency rules — `app → core, solver (via worker), ui`; `ui → core`; `solver → core`;
 `core → nothing`. The compiler enforces the pure layers (`tsconfig.core.json` has no DOM or Node

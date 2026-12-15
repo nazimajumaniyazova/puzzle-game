@@ -18,3 +18,5 @@ Kanagawa
 Édouard
 EXIF
 filechooser
+palettegen
+paletteuse

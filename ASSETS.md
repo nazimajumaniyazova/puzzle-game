@@ -23,6 +23,10 @@ the tiles scaled to 68% around the center, inside the circle a launcher may cut;
 `apple-touch-icon.png` (180 px) with a square, opaque background, because iOS rounds the corners
 itself and turns transparent ones black.
 
+The README's `docs/demo.gif` is not shipped with the game: it is a recording of the production
+build that `pnpm demo` (`scripts/record-demo.ts`) makes with Playwright's Chromium and turns into
+a GIF with ffmpeg, on a board with a single optimal solution so the hint is always the same.
+
 The move sound is a tone made in code with Web Audio (ADR-0006), so the game ships no sound file.
 
 The 2022 version shipped two iconmonstr icons (iconmonstr license) and three sounds of unknown

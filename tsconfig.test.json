@@ -10,7 +10,7 @@
     // vite/client: src/main.ts reads import.meta.env, and this project compiles all of src.
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "test", "e2e", "*.config.ts"],
+  "include": ["src", "test", "e2e", "scripts", "*.config.ts"],
   // The workers need the WebWorker globals, which clash with DOM; tsconfig.worker.json has them.
   "exclude": ["src/solver/worker.ts", "src/sw.ts"]
 }
