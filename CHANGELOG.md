@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.2](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.1...v2.3.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **ui:** read the result aloud when the win dialog opens ([#143](https://github.com/nazimajumaniyazova/puzzle-game/issues/143)) ([8a5f1a2](https://github.com/nazimajumaniyazova/puzzle-game/commit/8a5f1a29275b3353bb444147febdfe31d49ff2d0)), closes [#142](https://github.com/nazimajumaniyazova/puzzle-game/issues/142)
+
+
+### Documentation
+
+* **repo:** add a recorded demo gif to the readme ([#140](https://github.com/nazimajumaniyazova/puzzle-game/issues/140)) ([88c666e](https://github.com/nazimajumaniyazova/puzzle-game/commit/88c666e3d6f73887c5667569e4a0001fb490eee9)), closes [#139](https://github.com/nazimajumaniyazova/puzzle-game/issues/139)
+
 ## [2.3.1](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.0...v2.3.1) (2026-12-14)
 
 
