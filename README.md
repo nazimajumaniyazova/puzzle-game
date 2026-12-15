@@ -3,7 +3,7 @@
 A sliding puzzle from 3×3 to 8×8 that only deals boards you can solve, and can show you the
 shortest way to solve them. It plays offline and installs on a phone.
 
-<!-- GIF of a game, recorded by the owner: a few moves, a hint, the win dialog with the optimum. -->
+![A 4×4 game: a wasted move and back, a few moves, a hint on tile 6, then the win dialog with 13 moves against an optimum of 11](docs/demo.gif)
 
 **[Play](https://nazimajumaniyazova.github.io/puzzle-game/)**
 
@@ -176,6 +176,7 @@ pnpm install
 pnpm dev      # http://localhost:5173/puzzle-game/
 pnpm test     # unit, property and exhaustive tests
 pnpm e2e      # Playwright in Chrome, WebKit and a phone, against the production build
+pnpm demo     # record the GIF above again (needs ffmpeg)
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the branch and commit rules, and
