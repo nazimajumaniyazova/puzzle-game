@@ -71,3 +71,26 @@ test('without Web Audio the toggle is off and the page says why', async ({ page 
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('status')).toHaveText('Sound is not available in this browser.');
 });
+
+test('previewing wood keeps the game muted and saves the sound', async ({ page }) => {
+  await page.goto(NEAR_SOLVED);
+  await needWebAudio(page);
+  await soundButton(page).click();
+  const settings = page.getByRole('button', { name: 'Settings' });
+  await settings.click();
+  const choice = page.getByLabel('Move sound');
+  await expect(choice).toHaveValue('Soft pop');
+  await choice.selectOption('Wood');
+  await page.getByRole('button', { name: 'Preview' }).click();
+  await expect(clicks(page)).toHaveAttribute('data-tones', '3');
+  await page.keyboard.press('Escape');
+  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('definition').nth(1)).toHaveText('0');
+  await page.reload();
+  await settings.click();
+  await expect(choice).toHaveValue('Wood');
+  await page.keyboard.press('Escape');
+  await soundButton(page).click();
+  await page.locator('.board .tile[aria-disabled="false"]').first().click();
+  await expect(clicks(page)).toHaveAttribute('data-tones', '3');
+});

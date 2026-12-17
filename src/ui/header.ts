@@ -26,6 +26,8 @@ import {
 import type { GameState } from '../core/index';
 import { formatTime } from './format';
 import { accent, wins } from './rewards';
+import type { MoveSound } from './sound';
+import { MOVE_SOUNDS } from './sound';
 import type { Theme } from './theme';
 import { THEMES } from './theme';
 
@@ -52,6 +54,9 @@ export interface HeaderActions {
   showPictures(): void;
   togglePeek(): void;
   toggleSound(): void;
+  moveSound: MoveSound;
+  chooseSound(choice: MoveSound): void;
+  previewSound(): boolean;
   setTheme(theme: Theme): void;
 }
 
@@ -249,7 +254,23 @@ export function createHeader(actions: HeaderActions): HeaderView {
     accent(colors.value);
   };
   palette.append(colors);
-  options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, close);
+
+  const audioLabel = create('label', 'theme', 'Move sound');
+  const choice = create('select', 'select');
+  for (const name of MOVE_SOUNDS) choice.append(create('option', '', name));
+  choice.value = actions.moveSound;
+  choice.onchange = () => {
+    const selected = MOVE_SOUNDS.find((name) => name === choice.value);
+    if (selected) actions.chooseSound(selected);
+  };
+  audioLabel.append(choice);
+  const preview = button('Preview', () => {
+    if (!actions.previewSound()) preview.textContent = 'Unavailable';
+  });
+  icon(preview, Play);
+  const footer = create('div', 'dialog-actions');
+  footer.append(preview, close);
+  options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, audioLabel, footer);
   top.append(nav, sound, settings);
   const controls = create('section', 'controls');
   const mode = create('h2', 'mode');
@@ -334,6 +355,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
       icon(sound, state === 'on' ? Volume2 : VolumeX);
       sound.setAttribute('aria-pressed', String(state === 'on'));
       setDisabled(sound, state === 'unavailable');
+      preview.disabled = choice.disabled = state === 'unavailable';
     },
     showNotice(text) {
       notice.textContent = text;

@@ -6,7 +6,13 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings, SETTINGS_KEY } from './se
 describe('loadSettings and saveSettings', () => {
   it('load what was saved', () => {
     const storage = new FakeStorage();
-    const settings = { sound: false, theme: 'dark', picture: 'irises', numbers: false } as const;
+    const settings = {
+      sound: false,
+      moveSound: 'Glass',
+      theme: 'dark',
+      picture: 'irises',
+      numbers: false,
+    } as const;
     expect(saveSettings(settings, storage)).toBe(true);
     expect(loadSettings(storage)).toEqual(settings);
   });
@@ -14,11 +20,18 @@ describe('loadSettings and saveSettings', () => {
   it('start with sound on, the system theme and numbered tiles', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       sound: true,
+      moveSound: 'Soft pop',
       theme: 'system',
       picture: 'none',
       numbers: true,
     });
     expect(loadSettings(new FakeStorage())).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('keeps mute and falls back to soft pop for an unknown sound', () => {
+    const storage = new FakeStorage();
+    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false,"moveSound":"unknown"}');
+    expect(loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, sound: false });
   });
 
   it.each([

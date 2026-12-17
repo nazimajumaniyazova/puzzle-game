@@ -124,6 +124,14 @@ const header = createHeader({
   togglePeek() {
     setPeek(!peeking);
   },
+  moveSound: settings.moveSound,
+  chooseSound(moveSound) {
+    settings = { ...settings, moveSound };
+    saveSettings(settings);
+  },
+  previewSound() {
+    return sound?.click(settings.moveSound) ?? false;
+  },
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -486,7 +494,7 @@ store.subscribe((next, prev, action) => {
   show(next);
   const said = announce(prev, next);
   if (said !== null) live.say(said);
-  if (soundState() === 'on' && isMove(prev, next) && sound?.click() === false) {
+  if (soundState() === 'on' && isMove(prev, next) && sound?.click(settings.moveSound) === false) {
     soundFailed = true;
     header.showSound(soundState());
     header.showNotice('Sound is not available in this browser.');
