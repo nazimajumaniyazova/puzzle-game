@@ -17,7 +17,9 @@ export {
   swapCells,
 } from './puzzle';
 export type { Records, WinResult } from './records';
-export { recordsFromSave, recordsToSave, recordWin } from './records';
+export { bestMoves, recordsFromSave, recordsToSave, recordWin } from './records';
+export type { Streak } from './rewards';
+export { currentStreak, extendStreak, solvedCount, stars } from './rewards';
 export type { Rng } from './rng';
 export { createRng } from './rng';
 export type { LoadResult } from './save';

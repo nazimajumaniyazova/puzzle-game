@@ -73,6 +73,12 @@ export function recordWin(records: Records, game: GameState): WinResult {
   };
 }
 
+/** The fewest moves on the game's mode and size; none for a shared puzzle, which keeps no records. */
+export function bestMoves(records: Records, game: GameState): number | undefined {
+  const mode = recordMode(game.mode);
+  return mode === undefined ? undefined : records[mode]?.[sizeKey(game)]?.moves;
+}
+
 /** Turns records into JSON-safe data to store. */
 export function recordsToSave(records: Records): RecordsSave {
   return { version: 2, records };
