@@ -2,5 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/sw.ts"],
   "ignoreBinaries": ["ffmpeg"],
+  "ignoreDependencies": ["@fontsource-variable/nunito"],
   "ignore": ["src/core/index.ts", "src/ui/index.ts"]
 }
