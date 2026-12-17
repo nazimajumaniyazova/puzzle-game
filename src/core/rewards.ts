@@ -14,9 +14,13 @@ export function stars(moves: number, optimum: number): 1 | 2 | 3 {
 
 /** Games solved without help, in every mode and on every size. */
 export function solvedCount(records: Records): number {
-  return Object.values(records)
-    .flatMap((sizes) => Object.values(sizes))
-    .reduce((total, stats) => total + (stats?.solved ?? 0), 0);
+  return (
+    Object.values(records)
+      .flatMap((sizes) => Object.values(sizes))
+      // Partial types every value as possibly undefined; no saved size ever is.
+      .filter((stats) => stats !== undefined)
+      .reduce((total, stats) => total + stats.solved, 0)
+  );
 }
 
 /** Days in a row on which the daily puzzle of that day was solved, up to `day`. */
