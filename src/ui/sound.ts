@@ -12,9 +12,8 @@ export function isMove(prev: GameState, next: GameState): boolean {
 type Layer = readonly [OscillatorType, number, number, number, number];
 const tactile = ['Tile slide', 'Muted key', 'Snap', 'Water drop', 'Paper flick'] as const;
 type Tactile = (typeof tactile)[number];
-export const DEFAULT_MOVE_SOUND = 'By tile color';
+
 export const MOVE_SOUNDS = [
-  DEFAULT_MOVE_SOUND,
   ...tactile,
   'Soft pop',
   'Wood',
@@ -23,17 +22,8 @@ export const MOVE_SOUNDS = [
   'Original',
 ] as const;
 export type MoveSound = (typeof MOVE_SOUNDS)[number];
-type Effect = Exclude<MoveSound, typeof DEFAULT_MOVE_SOUND>;
-
-/** The selected palette determines the sound, even when a tile turns green. */
-export function resolveSound(choice: MoveSound, color: string): Effect {
-  if (choice !== DEFAULT_MOVE_SOUND) return choice;
-  if (color === 'Ocean') return 'Water drop';
-  if (color === 'Rose') return 'Marimba';
-  return 'Soft pop';
-}
-
-const layers: Record<Exclude<Effect, Tactile>, readonly Layer[]> = {
+export const DEFAULT_MOVE_SOUND: MoveSound = 'Tile slide';
+const layers: Record<Exclude<MoveSound, Tactile>, readonly Layer[]> = {
   'Soft pop': [['sine', 540, 145, 0.094, 0.21]],
   Wood: [
     ['sine', 410, 355, 0.085, 0.19],
@@ -116,7 +106,7 @@ function renderContact(context: AudioContext, choice: Tactile): AudioBuffer {
 }
 
 interface Sound {
-  click(choice: Effect): boolean;
+  click(choice: MoveSound): boolean;
 }
 // Exponential ramps cannot reach zero.
 const SILENT = 0.0001;

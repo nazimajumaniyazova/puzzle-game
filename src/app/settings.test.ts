@@ -20,7 +20,7 @@ describe('loadSettings and saveSettings', () => {
   it('start with sound on, the system theme and numbered tiles', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       sound: true,
-      moveSound: 'By tile color',
+      moveSound: 'Tile slide',
       theme: 'system',
       picture: 'none',
       numbers: true,
@@ -28,9 +28,9 @@ describe('loadSettings and saveSettings', () => {
     expect(loadSettings(new FakeStorage())).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('keeps mute and falls back to the tile color for an unknown sound', () => {
+  it.each(['unknown', 'By tile color'])('keeps mute and uses the default for %s', (moveSound) => {
     const storage = new FakeStorage();
-    storage.setItem(SETTINGS_KEY, '{"version":1,"sound":false,"moveSound":"unknown"}');
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ version: 1, sound: false, moveSound }));
     expect(loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, sound: false });
   });
 

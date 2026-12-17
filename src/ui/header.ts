@@ -27,7 +27,7 @@ import type { GameState } from '../core/index';
 import { formatTime } from './format';
 import { accent } from './rewards';
 import type { MoveSound } from './sound';
-import { MOVE_SOUNDS, resolveSound } from './sound';
+import { MOVE_SOUNDS } from './sound';
 import type { Theme } from './theme';
 import { THEMES } from './theme';
 
@@ -235,7 +235,6 @@ export function createHeader(actions: HeaderActions): HeaderView {
   colors.value = accent();
   colors.onchange = () => {
     accent(colors.value);
-    updatePreview();
   };
   palette.append(colors);
 
@@ -246,19 +245,12 @@ export function createHeader(actions: HeaderActions): HeaderView {
   choice.onchange = () => {
     const selected = MOVE_SOUNDS.find((name) => name === choice.value);
     if (selected) actions.chooseSound(selected);
-    updatePreview();
   };
   audioLabel.append(choice);
   const preview = button('Preview', () => {
     if (!actions.previewSound()) preview.textContent = 'Unavailable';
   });
-  const updatePreview = () => {
-    const selected = MOVE_SOUNDS.find((name) => name === choice.value);
-    if (!selected) return;
-    preview.textContent = 'Preview · ' + resolveSound(selected, colors.value);
-    icon(preview, Play);
-  };
-  updatePreview();
+  icon(preview, Play);
   const footer = create('div', 'dialog-actions');
   footer.append(preview, close);
   options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, audioLabel, footer);

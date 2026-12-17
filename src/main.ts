@@ -43,7 +43,6 @@ import {
   squarePhoto,
 } from './ui/index';
 import { accent, track } from './ui/rewards';
-import { resolveSound } from './ui/sound';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -68,7 +67,7 @@ const initialGame = (): GameState => {
 const store = createStore(gameReducer, initialGame());
 
 const sound = createSound();
-const playClick = (): boolean => sound?.click(resolveSound(settings.moveSound, accent())) ?? false;
+const playClick = (): boolean => sound?.click(settings.moveSound) ?? false;
 let settings = loadSettings();
 // Before anything is drawn, so the page does not flash in the other theme.
 applyTheme(settings.theme);

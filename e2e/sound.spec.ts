@@ -8,7 +8,7 @@ const soundButton = (page: Page) => page.getByRole('button', { name: 'Sound' });
 const tile = (page: Page, n: number) => page.locator(`.board .tile[data-tile="${String(n)}"]`);
 const clicks = (page: Page) => page.locator('html');
 
-/** Counts the tones the page makes in `data-tones` on <html>; each click starts one oscillator. */
+/** Counts the tones the page makes in `data-tones` on <html>; layered sounds use more than one oscillator. */
 const countTones = async (page: Page): Promise<void> => {
   await page.addInitScript(() => {
     if (typeof BaseAudioContext === 'undefined') return;
@@ -28,6 +28,18 @@ const countTones = async (page: Page): Promise<void> => {
 
 test.beforeEach(async ({ page }) => {
   await countTones(page);
+  await page.addInitScript(() => {
+    if (typeof AudioBufferSourceNode === 'undefined') return;
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Reflect.apply passes the source.
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = new Proxy(start, {
+      apply(target, source, args) {
+        const root = document.documentElement;
+        root.dataset['contacts'] = String(Number(root.dataset['contacts'] ?? '0') + 1);
+        Reflect.apply(target, source, args);
+      },
+    });
+  });
 });
 
 /** Skips a test that needs sound where the browser build has no Web Audio (Playwright's WebKit on Windows). */
@@ -44,9 +56,9 @@ test('a move clicks; a tile that cannot move and the blank do not', async ({ pag
   // Playwright waits for aria-disabled elements to become enabled; force clicks them as a person can.
   await tile(page, 1).click({ force: true });
   await page.locator('.board .blank').click({ force: true });
-  await expect(clicks(page)).not.toHaveAttribute('data-tones');
+  await expect(clicks(page)).not.toHaveAttribute('data-contacts');
   await page.keyboard.press('ArrowRight');
-  await expect(clicks(page)).toHaveAttribute('data-tones', '1');
+  await expect(clicks(page)).toHaveAttribute('data-contacts', '1');
 });
 
 test('the toggle turns sound off and the choice survives a reload', async ({ page }) => {
@@ -56,7 +68,7 @@ test('the toggle turns sound off and the choice survives a reload', async ({ pag
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('definition').nth(1)).toHaveText('1');
-  await expect(clicks(page)).not.toHaveAttribute('data-tones');
+  await expect(clicks(page)).not.toHaveAttribute('data-contacts');
   await page.reload();
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
 });
@@ -79,7 +91,7 @@ test('previewing wood keeps the game muted and saves the sound', async ({ page }
   const settings = page.getByRole('button', { name: 'Settings' });
   await settings.click();
   const choice = page.getByLabel('Move sound');
-  await expect(choice).toHaveValue('By tile color');
+  await expect(choice).toHaveValue('Tile slide');
   await choice.selectOption('Wood');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(clicks(page)).toHaveAttribute('data-tones', '3');
@@ -96,23 +108,11 @@ test('previewing wood keeps the game muted and saves the sound', async ({ page }
 });
 
 test('a saved tile slide plays on moves and undo', async ({ page }) => {
-  await page.addInitScript(() => {
-    if (typeof AudioBufferSourceNode === 'undefined') return;
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- Reflect.apply passes the source.
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = new Proxy(start, {
-      apply(target, source, args) {
-        const root = document.documentElement;
-        root.dataset['contacts'] = String(Number(root.dataset['contacts'] ?? '0') + 1);
-        Reflect.apply(target, source, args);
-      },
-    });
-  });
   await page.goto(NEAR_SOLVED);
   await needWebAudio(page);
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Move sound').selectOption('Tile slide');
-  await page.reload();
+  await page.goto(NEAR_SOLVED);
   await page.keyboard.press('ArrowRight');
   await expect(clicks(page)).toHaveAttribute('data-contacts', '1');
   await page.getByRole('button', { name: 'Undo' }).click();
@@ -126,20 +126,18 @@ test('all colors work before the first win and respect a fixed sound', async ({ 
   await settings.click();
   const color = page.getByRole('combobox', { name: 'Tile color', exact: true });
   const choice = page.getByLabel('Move sound');
-  const preview = page.getByRole('button', { name: /Preview/ });
-  await expect(preview).toContainText('Soft pop');
+  await expect(choice).toHaveValue('Tile slide');
+  await expect(choice.locator('option')).toHaveCount(10);
   await color.selectOption('Ocean');
-  await expect(preview).toContainText('Water drop');
+  await expect(choice).toHaveValue('Tile slide');
+  await choice.selectOption('Glass');
   await color.selectOption('Rose');
-  await expect(preview).toContainText('Marimba');
-  await preview.click();
-  await expect(clicks(page)).toHaveAttribute('data-tones', '3');
+  await expect(choice).toHaveValue('Glass');
   await page.reload();
   await page.locator('.board .tile[aria-disabled="false"]').first().click();
   await expect(clicks(page)).toHaveAttribute('data-tones', '3');
   await settings.click();
   await expect(color).toHaveValue('Rose');
-  await choice.selectOption('Glass');
   await color.selectOption('Violet');
-  await expect(preview).toContainText('Glass');
+  await expect(choice).toHaveValue('Glass');
 });
