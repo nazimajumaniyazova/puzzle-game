@@ -94,3 +94,27 @@ test('previewing wood keeps the game muted and saves the sound', async ({ page }
   await page.locator('.board .tile[aria-disabled="false"]').first().click();
   await expect(clicks(page)).toHaveAttribute('data-tones', '3');
 });
+
+test('a saved tile slide plays on moves and undo', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (typeof AudioBufferSourceNode === 'undefined') return;
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Reflect.apply passes the source.
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = new Proxy(start, {
+      apply(target, source, args) {
+        const root = document.documentElement;
+        root.dataset['contacts'] = String(Number(root.dataset['contacts'] ?? '0') + 1);
+        Reflect.apply(target, source, args);
+      },
+    });
+  });
+  await page.goto(NEAR_SOLVED);
+  await needWebAudio(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Move sound').selectOption('Tile slide');
+  await page.reload();
+  await page.keyboard.press('ArrowRight');
+  await expect(clicks(page)).toHaveAttribute('data-contacts', '1');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(clicks(page)).toHaveAttribute('data-contacts', '2');
+});
