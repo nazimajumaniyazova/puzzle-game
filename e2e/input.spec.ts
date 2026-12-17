@@ -60,11 +60,9 @@ test('a swipe slides a tile', async ({ page }) => {
   await expect(moves(page)).toHaveText('1');
 });
 
-// Keyboard users tab through the select; arrows there must neither move tiles nor end the game.
-test('arrows on the Size select leave the board alone', async ({ page }) => {
-  await page.locator('.header').getByLabel('Size').focus();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowDown');
+test('dismissing the size menu without changing it keeps the board', async ({ page }) => {
+  await page.getByLabel('Board size').click();
+  await page.keyboard.press('Escape');
   expect(await lastRow(page)).toEqual(['13', '14', '', '15']);
   await expect(page.getByRole('group', { name: 'Board, 4 by 4' })).toBeVisible();
 });

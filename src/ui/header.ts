@@ -139,9 +139,11 @@ export function createHeader(actions: HeaderActions): HeaderView {
   }
   sizeLabel.append(size);
 
-  const newGame = button('New game', () => {
+  const startGame = () => {
     actions.newGame(Number(size.value));
-  });
+  };
+  size.addEventListener('change', startGame);
+  const newGame = button('New game', startGame);
   const daily = button('Daily puzzle', () => {
     actions.daily();
   });
@@ -184,7 +186,6 @@ export function createHeader(actions: HeaderActions): HeaderView {
     actions.toggleSound();
   });
 
-  // Unlike Size, a theme applies at once: trying one with the arrow keys loses nothing.
   const themeLabel = create('label', 'theme', 'Theme ');
   const theme = create('select', 'select');
   for (const name of THEMES) {
@@ -292,7 +293,6 @@ export function createHeader(actions: HeaderActions): HeaderView {
   messages.append(hintLine, notice);
   element.append(top, controls, messages, options);
   time.textContent = formatTime(0);
-  let shownRows: number | undefined;
 
   return {
     element,
@@ -308,10 +308,8 @@ export function createHeader(actions: HeaderActions): HeaderView {
       daily.classList.toggle('active', state.mode === 'daily');
 
       moves.textContent = String(state.moves);
-      // The select picks the size of the next new game; changing it does not end the current one,
-      // because arrow keys change a focused select at once. It follows the board when that changes.
-      if (state.board.rows !== shownRows) size.value = String(state.board.rows);
-      shownRows = state.board.rows;
+      // Daily puzzles, shared boards and restored games can also change the size.
+      size.value = String(state.board.rows);
       const playing = state.status === 'playing';
       setDisabled(undo, !playing || state.past.length === 0);
       setDisabled(redo, !playing || state.future.length === 0);

@@ -28,7 +28,7 @@ test('a chosen theme wins over the system and survives a reload', async ({ page 
   expect(await background(page)).toBe(LIGHT_BG);
 });
 
-// Choosing a theme must not end the game, unlike the Size menu would if it started one.
+// Only changing the board size starts a new game.
 test('choosing a theme keeps the game', async ({ page }) => {
   await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
   await page.keyboard.press('ArrowRight');
