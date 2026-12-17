@@ -19,7 +19,7 @@ ffmpeg; the previews are the same squares at 128 × 128, quality 75.
 
 The install icons were rendered once with Playwright's Chromium from the drawing in `favicon.svg`:
 `icon-192.png` and `icon-512.png` as it is; `icon-maskable-512.png` with a square background and
-the tiles scaled to 68% around the center, inside the circle a launcher may cut;
+the tiles scaled to 64% around the center, inside the circle a launcher may cut;
 `apple-touch-icon.png` (180 px) with a square, opaque background, because iOS rounds the corners
 itself and turns transparent ones black.
 
