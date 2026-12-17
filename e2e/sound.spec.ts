@@ -79,7 +79,7 @@ test('previewing wood keeps the game muted and saves the sound', async ({ page }
   const settings = page.getByRole('button', { name: 'Settings' });
   await settings.click();
   const choice = page.getByLabel('Move sound');
-  await expect(choice).toHaveValue('Soft pop');
+  await expect(choice).toHaveValue('By tile color');
   await choice.selectOption('Wood');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(clicks(page)).toHaveAttribute('data-tones', '3');
@@ -117,4 +117,35 @@ test('a saved tile slide plays on moves and undo', async ({ page }) => {
   await expect(clicks(page)).toHaveAttribute('data-contacts', '1');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(clicks(page)).toHaveAttribute('data-contacts', '2');
+});
+
+test('the palette changes the automatic sound and leaves a fixed sound alone', async ({ page }) => {
+  await page.addInitScript(() => {
+    const classic = { '4x4': { moves: 21, timeMs: 20000, solved: 5 } };
+    localStorage.setItem(
+      'puzzle-game:records:v2',
+      JSON.stringify({ version: 2, records: { classic } }),
+    );
+  });
+  await page.goto(NEAR_SOLVED);
+  await needWebAudio(page);
+  const settings = page.getByRole('button', { name: 'Settings' });
+  await settings.click();
+  const color = page.getByRole('combobox', { name: 'Tile color', exact: true });
+  const choice = page.getByLabel('Move sound');
+  const preview = page.getByRole('button', { name: /Preview/ });
+  await expect(preview).toContainText('Soft pop');
+  await color.selectOption('Ocean');
+  await expect(preview).toContainText('Water drop');
+  await color.selectOption('Rose');
+  await expect(preview).toContainText('Marimba');
+  await preview.click();
+  await expect(clicks(page)).toHaveAttribute('data-tones', '3');
+  await page.reload();
+  await page.locator('.board .tile[aria-disabled="false"]').first().click();
+  await expect(clicks(page)).toHaveAttribute('data-tones', '3');
+  await settings.click();
+  await choice.selectOption('Glass');
+  await color.selectOption('Violet');
+  await expect(preview).toContainText('Glass');
 });

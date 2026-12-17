@@ -27,7 +27,7 @@ import type { GameState } from '../core/index';
 import { formatTime } from './format';
 import { accent, wins } from './rewards';
 import type { MoveSound } from './sound';
-import { MOVE_SOUNDS } from './sound';
+import { MOVE_SOUNDS, resolveSound } from './sound';
 import type { Theme } from './theme';
 import { THEMES } from './theme';
 
@@ -241,17 +241,19 @@ export function createHeader(actions: HeaderActions): HeaderView {
       const option = create(
         'option',
         '',
-        name + (wins() < limit ? ' · ' + String(limit) + ' wins' : ''),
+        name + (wins() < limit ? ' · ' + String(limit) + (limit === 1 ? ' win' : ' wins') : ''),
       );
       option.disabled = wins() < limit;
       option.value = name;
       colors.append(option);
     }
     colors.value = accent();
+    updatePreview();
   };
   settings.addEventListener('click', refresh);
   colors.onchange = () => {
     accent(colors.value);
+    updatePreview();
   };
   palette.append(colors);
 
@@ -262,12 +264,18 @@ export function createHeader(actions: HeaderActions): HeaderView {
   choice.onchange = () => {
     const selected = MOVE_SOUNDS.find((name) => name === choice.value);
     if (selected) actions.chooseSound(selected);
+    updatePreview();
   };
   audioLabel.append(choice);
   const preview = button('Preview', () => {
     if (!actions.previewSound()) preview.textContent = 'Unavailable';
   });
-  icon(preview, Play);
+  const updatePreview = () => {
+    const selected = MOVE_SOUNDS.find((name) => name === choice.value);
+    if (!selected) return;
+    preview.textContent = 'Preview · ' + resolveSound(selected, colors.value);
+    icon(preview, Play);
+  };
   const footer = create('div', 'dialog-actions');
   footer.append(preview, close);
   options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, audioLabel, footer);

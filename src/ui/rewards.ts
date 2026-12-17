@@ -42,6 +42,8 @@ export function progress(): string {
 }
 export function accent(choice?: string): string {
   if (choice) save('color', choice);
+  const current = document.documentElement.dataset['color'];
+  if (!choice && current) return current;
   const value = choice ?? read('color') ?? 'Violet';
   document.documentElement.dataset['color'] = value;
   return value;

@@ -43,6 +43,7 @@ import {
   squarePhoto,
 } from './ui/index';
 import { accent, track } from './ui/rewards';
+import { resolveSound } from './ui/sound';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -67,6 +68,7 @@ const initialGame = (): GameState => {
 const store = createStore(gameReducer, initialGame());
 
 const sound = createSound();
+const playClick = (): boolean => sound?.click(resolveSound(settings.moveSound, accent())) ?? false;
 let settings = loadSettings();
 // Before anything is drawn, so the page does not flash in the other theme.
 applyTheme(settings.theme);
@@ -129,9 +131,7 @@ const header = createHeader({
     settings = { ...settings, moveSound };
     saveSettings(settings);
   },
-  previewSound() {
-    return sound?.click(settings.moveSound) ?? false;
-  },
+  previewSound: playClick,
   toggleSound() {
     if (soundState() === 'unavailable') return;
     settings = { ...settings, sound: !settings.sound };
@@ -494,7 +494,7 @@ store.subscribe((next, prev, action) => {
   show(next);
   const said = announce(prev, next);
   if (said !== null) live.say(said);
-  if (soundState() === 'on' && isMove(prev, next) && sound?.click(settings.moveSound) === false) {
+  if (soundState() === 'on' && isMove(prev, next) && !playClick()) {
     soundFailed = true;
     header.showSound(soundState());
     header.showNotice('Sound is not available in this browser.');
