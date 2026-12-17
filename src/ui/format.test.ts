@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 import { anyBoard } from '../../test/arbitraries';
 import { explainSolvability, isSolvable } from '../core/index';
-import { dailyResult, dailyStatus, explainBoard, formatTime, linkErrorNotice } from './format';
+import {
+  dailyResult,
+  dailyStatus,
+  explainBoard,
+  formatTime,
+  linkErrorNotice,
+  progressLine,
+} from './format';
 
 describe('formatTime', () => {
   it.each([
@@ -63,6 +70,13 @@ describe('dailyStatus', () => {
     expect(dailyStatus('2026-12-01', '2026-12-02', 86_000_000)).toBe(
       'Daily puzzle of 2026-12-01. A new one is ready.',
     );
+  });
+});
+
+describe('progressLine', () => {
+  it('counts the games solved and the days of the streak', () => {
+    expect(progressLine(12, 3)).toBe('12 solved · 3-day daily streak');
+    expect(progressLine(0, 0)).toBe('0 solved · 0-day daily streak');
   });
 });
 

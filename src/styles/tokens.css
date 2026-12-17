@@ -23,9 +23,52 @@
   /* A number on a picture: light text in a dark halo reads on any part of a painting. */
   --color-picture-text: light-dark(#fff, #fff);
   --color-picture-halo: light-dark(#000, #000);
-  --color-button: light-dark(#e1e9eb, #333);
-  --color-button-text: light-dark(#16323a, #e6f4f6);
-  --color-backdrop: rgb(0 0 0 / 60%);
+  --color-button: light-dark(#f4f1ff, #293453);
+  --color-button-text: light-dark(#272143, #f4f2ff);
+  --color-backdrop: #180f3b77;
+
+  /* The Lavender design: cards on a soft gradient, quiet labels and violet accents. */
+  --color-bg-end: light-dark(#ebe6ff, #24264b);
+  --color-card: light-dark(#fff, #1c2741);
+  --color-soft: light-dark(#f4f1ff, #293453);
+  --color-line: light-dark(#e9e5f6, #39415c);
+  --color-muted: light-dark(#645f80, #c9c7e5);
+  --color-ink: light-dark(#6941ce, #bfa9ff);
+  --color-blank: light-dark(#ede8fc, #111931);
+
+  /* A tile in its solved cell, and the tile colors a player can pick besides violet. */
+  --color-tile-correct: light-dark(#098969, #098969);
+  --color-tile-ocean: light-dark(#1262c2, #1262c2);
+  --color-tile-rose: light-dark(#bb3069, #bb3069);
+
+  /* The hint ring of the Lavender board, wider and warmer than --color-hint. */
+  --color-hint-ring: light-dark(#ffd03b, #ffd03b);
+
+  /* Icons: the moves and best counters, the hint bulb, the win stars and the confetti. */
+  --color-stat-moves: light-dark(#068063, #57e0c7);
+  --color-stat-best: light-dark(#b66a00, #ffd458);
+  --color-bulb: light-dark(#c47a00, #c47a00);
+  --color-bulb-glow: light-dark(#ffdf76, #ffdf76);
+  --color-stars: light-dark(#d98500, #d98500);
+  --color-confetti-1: light-dark(#8553ff, #8553ff);
+  --color-confetti-2: light-dark(#ffbc36, #ffbc36);
+  --color-confetti-3: light-dark(#13b68b, #13b68b);
+
+  /* The four squares of the logo before the title. */
+  --color-logo-1: light-dark(#8553fa, #8553fa);
+  --color-logo-2: light-dark(#a584ff, #a584ff);
+  --color-logo-3: light-dark(#7140db, #7140db);
+  --color-logo-4: light-dark(#12af89, #12af89);
+  --shadow-card: 0 18px 45px #42278a1c, 0 3px 7px #42278a0a;
+  --shadow-round: 0 2px 8px #39206710;
+  --shadow-tile: inset 0 -4px #280d7c38, inset 0 2px #ffffff29, 0 3px 5px #361b701a;
+  --shadow-tile-correct: inset 0 -4px #005c5444, 0 3px 5px #184a3822;
+  --shadow-tile-text: 0 2px 1px #30156622;
+  --shadow-blank: inset 0 3px 7px #2c165519;
+  --tile-shine: linear-gradient(155deg, #ffffff20, transparent 70%);
+
+  /* The valley drawing behind the page, dimmed at night. */
+  --valley-brightness: 1;
   --opacity-disabled: 0.5;
   --space-1: 4px;
   --space-2: 8px;
@@ -33,7 +76,28 @@
   --radius: 6px;
   --focus-width: 3px;
   --hint-width: 4px;
+  --hint-ring-width: 5px;
   --board-max: 32rem;
+
+  /* The board's column on a wide screen; narrower ones shrink it. */
+  --board-side: clamp(410px, 62vh, 512px);
+
+  /* Finer steps of the Lavender layout, named by their size, beside --space-1 to --space-3. */
+  --space-1px: 1px;
+  --space-3px: 3px;
+  --space-5px: 5px;
+  --space-6px: 6px;
+  --space-9px: 9px;
+  --space-10px: 10px;
+  --space-12px: 12px;
+  --space-14px: 14px;
+  --space-17px: 17px;
+  --space-18px: 18px;
+  --space-20px: 20px;
+  --space-21px: 21px;
+  --space-24px: 24px;
+  --space-36px: 36px;
+  --space-56px: 56px;
   --font-family: 'Nunito Variable', system-ui, sans-serif;
 }
 
@@ -43,4 +107,27 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+
+  --valley-brightness: 0.32;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --valley-brightness: 0.32;
+  }
+}
+
+/* Tile colors other than the default violet, picked in Settings. */
+:root[data-color='Ocean'] {
+  --color-tile: var(--color-tile-ocean);
+}
+
+:root[data-color='Rose'] {
+  --color-tile: var(--color-tile-rose);
+}
+
+@media (width <= 960px) {
+  :root {
+    --board-side: min(48vw, 445px);
+  }
 }

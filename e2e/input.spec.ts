@@ -68,10 +68,14 @@ test('dismissing the size menu without changing it keeps the board', async ({ pa
 });
 
 /** Presses a key and counts the animations running right after it, in one task. */
+/** Animations on the board right after a key; buttons that change state may fade on their own. */
 const animationsAfter = (page: Page, key: string): Promise<number> =>
   page.evaluate((name) => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
-    return document.getAnimations().length;
+    return document.getAnimations().filter((animation) => {
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+      return (target?.closest('.board') ?? null) !== null;
+    }).length;
   }, key);
 
 // Old issue 6: the 2022 tiles did not move, only their text changed.

@@ -47,6 +47,11 @@ export function dailyStatus(gameDay: string, today: string, msLeft: number): str
   return `Daily puzzle of ${gameDay}. ${next}`;
 }
 
+/** The line over the records: games solved, and the run of days with the daily puzzle solved. */
+export function progressLine(solved: number, streakDays: number): string {
+  return `${String(solved)} solved · ${String(streakDays)}-day daily streak`;
+}
+
 const parity = (n: number): string => (n % 2 === 0 ? 'even' : 'odd');
 
 /**

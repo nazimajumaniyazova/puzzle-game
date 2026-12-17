@@ -11,12 +11,15 @@ const LEGACY_RECORDS_KEY = 'puzzle-game:records:v1';
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Solved!' });
 const result = (page: Page, n: number) => dialog(page).getByRole('definition').nth(n);
 
-/** Notes when the dialog opens and how many animations still run then. */
+/** Notes when the dialog opens and how many board animations still run then; confetti may. */
 const watchDialog = async (page: Page): Promise<void> => {
   await page.addInitScript(() => {
     new MutationObserver(() => {
       if (document.querySelector('dialog[open]') === null) return;
-      const running = document.getAnimations().filter((a) => a.playState === 'running');
+      const running = document.getAnimations().filter((a) => {
+        const target = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+        return a.playState === 'running' && (target?.closest('.board') ?? null) !== null;
+      });
       document.body.dataset['runningAtOpen'] = String(running.length);
       document.body.dataset['openedAt'] = String(performance.now());
     }).observe(document, { attributes: true, attributeFilter: ['open'], subtree: true });

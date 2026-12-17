@@ -28,6 +28,16 @@ test('a chosen theme wins over the system and survives a reload', async ({ page 
   expect(await background(page)).toBe(LIGHT_BG);
 });
 
+test('after Settings close, the arrow keys move tiles again', async ({ page }) => {
+  await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Theme').selectOption('dark');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('dialog', { name: 'Solved!' })).toBeVisible();
+});
+
 // Only changing the board size starts a new game.
 test('choosing a theme keeps the game', async ({ page }) => {
   await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
