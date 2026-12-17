@@ -75,6 +75,7 @@ export function createBoardView(): BoardView {
     board.tiles.forEach((tile, index) => {
       if (tile === 0) return;
       const node = nodeOf(tile);
+      node.classList.toggle('correct', tile === index + 1);
       node.setAttribute('aria-label', tileLabel(tile, index, board.cols));
       node.setAttribute('aria-disabled', String(!movable.has(tile)));
     });

@@ -42,6 +42,7 @@ import {
   pictureUrl,
   squarePhoto,
 } from './ui/index';
+import { accent, track } from './ui/rewards';
 
 // One clock for actions, the on-screen timer and autosave: performance.now() is monotonic.
 const now = (): number => performance.now();
@@ -69,6 +70,7 @@ const sound = createSound();
 let settings = loadSettings();
 // Before anything is drawn, so the page does not flash in the other theme.
 applyTheme(settings.theme);
+accent();
 // Set when the browser refuses to play, so the toggle stops offering sound.
 let soundFailed = false;
 const soundState = (): SoundState => {
@@ -309,12 +311,15 @@ let knownOptimum: { readonly game: GameState; readonly moves: number } | undefin
 
 const loadedRecords = loadRecords();
 let records: Records = loadedRecords.ok ? loadedRecords.records : {};
+track(records);
 
 /** Records the win at once, then opens the dialog when the board has finished moving. */
 const celebrate = (game: GameState, landed: Promise<void>): void => {
   const result = recordWin(records, game);
   if (result.counted) {
     records = result.records;
+    track(records, game.mode === 'daily' ? game.day : undefined);
+    show(game);
     if (!saveRecords(records)) header.showNotice('Best results cannot be saved in this browser.');
   }
   // The dialog waits for the last tile to land (ADR-0003); the 2022 game opened it seconds late.
@@ -401,7 +406,13 @@ const showDaily = (): void => {
 setInterval(showDaily, 1000);
 
 const show = (state: GameState): void => {
-  header.render(state);
+  const size = state.board.rows;
+  header.render(
+    state,
+    state.mode === 'shared'
+      ? undefined
+      : records[state.mode]?.[String(size) + 'x' + String(size)]?.moves,
+  );
   showDaily();
   const paused = state.status === 'paused';
   board.element.classList.toggle('is-paused', paused);

@@ -1,5 +1,6 @@
 import type { Records } from '../core/index';
 import { formatTime } from './format';
+import { progress } from './rewards';
 
 export interface RecordsDialogView {
   readonly element: HTMLDialogElement;
@@ -93,7 +94,10 @@ export function createRecordsDialog(): RecordsDialogView {
           ? []
           : [modeTable(name, sizes)];
       });
-      content.replaceChildren(...(tables.length > 0 ? tables : [create('p', 'No records yet.')]));
+      content.replaceChildren(
+        create('p', progress()),
+        ...(tables.length > 0 ? tables : [create('p', 'No records yet.')]),
+      );
       element.showModal();
     },
   };

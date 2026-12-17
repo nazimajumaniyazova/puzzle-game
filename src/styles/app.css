@@ -6,47 +6,6 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-}
-
-#app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: min(100vw - 2 * var(--space-3), var(--board-max));
-}
-
-/* The game's name (ADR-0007); a page needs one h1 for screen reader and search navigation. */
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats {
-  display: flex;
-  gap: var(--space-3);
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat {
-  display: flex;
-  gap: var(--space-1);
-}
-
 .stat-label,
 .stat-value {
   margin: 0;
@@ -54,13 +13,6 @@ body {
 
 .stat-value {
   font-weight: 700;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .button,

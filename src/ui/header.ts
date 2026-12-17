@@ -1,5 +1,31 @@
+import {
+  CalendarDays,
+  createElement,
+  Eye,
+  FlaskConical,
+  Footprints,
+  Grid2X2,
+  type IconNode,
+  Images,
+  Lightbulb,
+  Pause,
+  Play,
+  Redo2,
+  Settings2,
+  Share2,
+  Shuffle,
+  Timer,
+  Trophy,
+  Undo2,
+  Volume2,
+  VolumeX,
+  WandSparkles,
+  X,
+} from 'lucide';
+
 import type { GameState } from '../core/index';
 import { formatTime } from './format';
+import { accent, wins } from './rewards';
 import type { Theme } from './theme';
 import { THEMES } from './theme';
 
@@ -35,7 +61,7 @@ export type SoundState = 'on' | 'off' | 'unavailable';
 export interface HeaderView {
   readonly element: HTMLElement;
   /** Shows the game's moves and the state of the buttons. */
-  render(state: GameState): void;
+  render(state: GameState, best?: number): void;
   /** Shows the play time; the clock calls it once per second while the game runs. */
   showTime(ms: number): void;
   /** Shows the chosen theme in its menu. */
@@ -99,7 +125,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const time = stat('Time', stats);
   const moves = stat('Moves', stats);
 
-  const sizeLabel = create('label', 'size', 'Size ');
+  const sizeLabel = create('label', 'size', 'Board size');
   const size = create('select', 'select');
   for (const n of SIZES) {
     const option = create('option', '', `${String(n)}×${String(n)}`);
@@ -167,25 +193,89 @@ export function createHeader(actions: HeaderActions): HeaderView {
   });
   themeLabel.append(theme);
 
-  const controls = create('div', 'controls');
-  controls.append(
-    sizeLabel,
-    newGame,
-    daily,
-    share,
-    undo,
-    redo,
-    hint,
-    solve,
-    pause,
-    records,
-    lab,
-    picture,
-    peek,
-    sound,
-    themeLabel,
-  );
+  const icon = (target: Element | null, symbol: IconNode) => {
+    const svg = createElement(symbol);
+    svg.setAttribute('aria-hidden', 'true');
+    target?.prepend(svg);
+  };
+  const top = create('div', 'top');
+  const nav = create('nav', 'nav');
+  picture.textContent = 'Gallery';
+  picture.setAttribute('aria-label', 'Picture gallery');
+  icon(daily, CalendarDays);
+  icon(picture, Images);
+  icon(lab, FlaskConical);
+  icon(records, Trophy);
+  nav.append(daily, picture, lab, records);
+  const options = create('dialog', 'dialog preferences');
+  options.setAttribute('aria-label', 'Settings');
+  const settings = button('Settings', () => {
+    options.showModal();
+  });
+  const close = button('Close', () => {
+    options.close();
+  });
+  icon(close, X);
 
+  for (const b of [settings, sound]) {
+    b.title = b.textContent;
+    b.setAttribute('aria-label', b.title);
+    b.textContent = '';
+    b.classList.add('round');
+  }
+  icon(settings, Settings2);
+  const palette = create('label', 'theme', 'Tile color');
+  const colors = create('select', 'select');
+  const refresh = () => {
+    colors.replaceChildren();
+    for (const [name, limit] of [
+      ['Violet', 0],
+      ['Ocean', 1],
+      ['Rose', 5],
+    ] as const) {
+      const option = create(
+        'option',
+        '',
+        name + (wins() < limit ? ' · ' + String(limit) + ' wins' : ''),
+      );
+      option.disabled = wins() < limit;
+      option.value = name;
+      colors.append(option);
+    }
+    colors.value = accent();
+  };
+  settings.addEventListener('click', refresh);
+  colors.onchange = () => {
+    accent(colors.value);
+  };
+  palette.append(colors);
+  options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, close);
+  top.append(nav, sound, settings);
+  const controls = create('section', 'controls');
+  const mode = create('h2', 'mode');
+  const row = create('div', 'row');
+  const shareName = share.textContent;
+  share.title = shareName;
+  share.setAttribute('aria-label', shareName);
+  share.textContent = '';
+  icon(share, Share2);
+  row.append(mode, peek, share);
+  const bestValue = stat('Best', stats);
+  icon(time.parentElement, Timer);
+  icon(moves.parentElement, Footprints);
+  icon(bestValue.parentElement, Trophy);
+  const tools = create('div', 'tools');
+  icon(undo, Undo2);
+  icon(redo, Redo2);
+  icon(hint, Lightbulb);
+  icon(peek, Eye);
+  icon(newGame, Shuffle);
+  icon(solve, WandSparkles);
+  tools.append(undo, redo, hint, pause);
+  const setup = create('div', 'setup');
+
+  icon(sizeLabel, Grid2X2);
+  setup.append(sizeLabel, newGame);
   const notice = create('p', 'notice');
   notice.setAttribute('role', 'status');
 
@@ -193,13 +283,26 @@ export function createHeader(actions: HeaderActions): HeaderView {
   const dailyLine = create('p', 'daily');
   dailyLine.hidden = true;
 
-  element.append(stats, controls, dailyLine, hintLine, notice);
+  controls.append(row, dailyLine, stats, tools, setup, solve);
+  const messages = create('div', 'messages');
+  messages.append(hintLine, notice);
+  element.append(top, controls, messages, options);
   time.textContent = formatTime(0);
   let shownRows: number | undefined;
 
   return {
     element,
-    render(state) {
+    render(state, best) {
+      mode.textContent =
+        state.mode === 'classic'
+          ? 'Classic puzzle'
+          : state.mode === 'daily'
+            ? 'Daily puzzle'
+            : 'Shared puzzle';
+      bestValue.textContent = best === undefined ? '—' : String(best);
+      if (bestValue.parentElement) bestValue.parentElement.title = 'Fewest moves on this size';
+      daily.classList.toggle('active', state.mode === 'daily');
+
       moves.textContent = String(state.moves);
       // The select picks the size of the next new game; changing it does not end the current one,
       // because arrow keys change a focused select at once. It follows the board when that changes.
@@ -213,6 +316,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
       setDisabled(hint, !helps);
       setDisabled(solve, !helps);
       pause.textContent = state.status === 'paused' ? 'Resume' : 'Pause';
+      icon(pause, state.status === 'paused' ? Play : Pause);
       setDisabled(pause, !playing && state.status !== 'paused');
     },
     showTime(ms) {
@@ -226,6 +330,8 @@ export function createHeader(actions: HeaderActions): HeaderView {
       peek.setAttribute('aria-pressed', String(on));
     },
     showSound(state) {
+      sound.replaceChildren();
+      icon(sound, state === 'on' ? Volume2 : VolumeX);
       sound.setAttribute('aria-pressed', String(state === 'on'));
       setDisabled(sound, state === 'unavailable');
     },

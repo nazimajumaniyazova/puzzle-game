@@ -63,5 +63,9 @@
   "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=26"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "lucide": "^1.93.0"
   }
 }

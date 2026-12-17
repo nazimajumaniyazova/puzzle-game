@@ -68,7 +68,7 @@ export function createPictureDialog(actions: PictureDialogActions): PictureDialo
   const element = create('dialog', 'dialog pictures');
   element.setAttribute('aria-labelledby', 'picture-title');
 
-  const title = create('h2', 'dialog-title', 'Picture');
+  const title = create('h2', 'dialog-title', 'Picture gallery');
   title.id = 'picture-title';
 
   const group = create('fieldset', 'picture-options');

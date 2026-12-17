@@ -129,12 +129,21 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   close.textContent = 'Close';
   form.append(again, shareResult, solution, close);
 
-  element.append(title, list, summary, note, shareNote, spoken, form);
+  const stars = document.createElement('div');
+  stars.className = 'stars';
+  let played = 0;
+  element.append(title, stars, list, summary, note, shareNote, spoken, form);
   element.addEventListener('close', () => {
     actions.closed();
   });
 
   const setOptimum = (count: number | undefined): void => {
+    stars.textContent = '';
+    if (count !== undefined) {
+      const n = played === count ? 3 : played <= count * 1.5 ? 2 : 1;
+      stars.textContent = '★'.repeat(n) + '☆'.repeat(3 - n);
+      stars.title = 'Three stars for an optimal solution, two within 50% of it';
+    }
     optimum.textContent = count === undefined ? '' : String(count);
     optimumTerm.hidden = count === undefined;
     optimum.hidden = count === undefined;
@@ -155,6 +164,7 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       else spoken.textContent = `Optimum ${String(count)}.`;
     },
     show({ timeMs, moves: count, result, daily }) {
+      played = count;
       setOptimum(undefined);
       shareResult.hidden = !daily;
       shareNote.textContent = '';
@@ -172,6 +182,23 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       spoken.textContent = '';
       describe();
       element.showModal();
+      if (
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        typeof element.animate === 'function'
+      ) {
+        for (let i = 0; i < 36; i++) {
+          const bit = document.createElement('i');
+          bit.className = 'confetti';
+          bit.style.left = String(Math.random() * 100) + '%';
+          element.append(bit);
+          bit.animate(
+            [{ transform: 'translateY(-20px)' }, { transform: 'translateY(440px) rotate(520deg)' }],
+            { duration: 900 + Math.random() * 700, delay: Math.random() * 400 },
+          ).onfinish = () => {
+            bit.remove();
+          };
+        }
+      }
       opening = true;
       setTimeout(() => {
         opening = false;
