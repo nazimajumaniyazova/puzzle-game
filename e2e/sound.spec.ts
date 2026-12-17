@@ -119,14 +119,7 @@ test('a saved tile slide plays on moves and undo', async ({ page }) => {
   await expect(clicks(page)).toHaveAttribute('data-contacts', '2');
 });
 
-test('the palette changes the automatic sound and leaves a fixed sound alone', async ({ page }) => {
-  await page.addInitScript(() => {
-    const classic = { '4x4': { moves: 21, timeMs: 20000, solved: 5 } };
-    localStorage.setItem(
-      'puzzle-game:records:v2',
-      JSON.stringify({ version: 2, records: { classic } }),
-    );
-  });
+test('all colors work before the first win and respect a fixed sound', async ({ page }) => {
   await page.goto(NEAR_SOLVED);
   await needWebAudio(page);
   const settings = page.getByRole('button', { name: 'Settings' });
@@ -145,6 +138,7 @@ test('the palette changes the automatic sound and leaves a fixed sound alone', a
   await page.locator('.board .tile[aria-disabled="false"]').first().click();
   await expect(clicks(page)).toHaveAttribute('data-tones', '3');
   await settings.click();
+  await expect(color).toHaveValue('Rose');
   await choice.selectOption('Glass');
   await color.selectOption('Violet');
   await expect(preview).toContainText('Glass');

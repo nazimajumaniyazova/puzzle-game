@@ -25,20 +25,14 @@ export function track(records: Records, day?: string): void {
     save('day', day);
   }
 }
-export const wins = (): number => total;
+
 export function progress(): string {
   const last = read('day');
   const days =
     last === utcDay(Date.now()) || last === utcDay(Date.now() - 86400000)
       ? Number(read('streak'))
       : 0;
-  const award =
-    total >= 5
-      ? 'Rose and Ocean tiles unlocked'
-      : total >= 1
-        ? 'Ocean tiles unlocked · Rose at 5 wins'
-        : 'Solve a puzzle to unlock Ocean tiles';
-  return String(total) + ' solved · ' + String(days) + '-day daily streak · ' + award;
+  return String(total) + ' solved · ' + String(days) + '-day daily streak';
 }
 export function accent(choice?: string): string {
   if (choice) save('color', choice);

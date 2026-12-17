@@ -25,7 +25,7 @@ import {
 
 import type { GameState } from '../core/index';
 import { formatTime } from './format';
-import { accent, wins } from './rewards';
+import { accent } from './rewards';
 import type { MoveSound } from './sound';
 import { MOVE_SOUNDS, resolveSound } from './sound';
 import type { Theme } from './theme';
@@ -231,26 +231,8 @@ export function createHeader(actions: HeaderActions): HeaderView {
   icon(settings, Settings2);
   const palette = create('label', 'theme', 'Tile color');
   const colors = create('select', 'select');
-  const refresh = () => {
-    colors.replaceChildren();
-    for (const [name, limit] of [
-      ['Violet', 0],
-      ['Ocean', 1],
-      ['Rose', 5],
-    ] as const) {
-      const option = create(
-        'option',
-        '',
-        name + (wins() < limit ? ' · ' + String(limit) + (limit === 1 ? ' win' : ' wins') : ''),
-      );
-      option.disabled = wins() < limit;
-      option.value = name;
-      colors.append(option);
-    }
-    colors.value = accent();
-    updatePreview();
-  };
-  settings.addEventListener('click', refresh);
+  for (const name of ['Violet', 'Ocean', 'Rose']) colors.append(create('option', '', name));
+  colors.value = accent();
   colors.onchange = () => {
     accent(colors.value);
     updatePreview();
@@ -276,6 +258,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
     preview.textContent = 'Preview · ' + resolveSound(selected, colors.value);
     icon(preview, Play);
   };
+  updatePreview();
   const footer = create('div', 'dialog-actions');
   footer.append(preview, close);
   options.append(create('h2', 'dialog-title', 'Settings'), themeLabel, palette, audioLabel, footer);
