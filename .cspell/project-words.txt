@@ -21,3 +21,7 @@ filechooser
 palettegen
 paletteuse
 describedby
+fontsource
+wght
+Nunito
+googlefonts

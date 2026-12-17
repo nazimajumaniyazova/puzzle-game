@@ -186,10 +186,10 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/nunito':
-        specifier: ^5.3.1
+        specifier: 5.3.1
         version: 5.3.1
       lucide:
-        specifier: ^1.93.0
+        specifier: 1.93.0
         version: 1.93.0
     devDependencies:
       '@axe-core/playwright':

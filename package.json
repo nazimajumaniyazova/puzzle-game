@@ -28,6 +28,10 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b"
   },
+  "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "lucide": "1.93.0"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@commitlint/cli": "21.2.4",
@@ -63,9 +67,5 @@
   "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=26"
-  },
-  "dependencies": {
-    "@fontsource-variable/nunito": "^5.3.1",
-    "lucide": "^1.93.0"
   }
 }
