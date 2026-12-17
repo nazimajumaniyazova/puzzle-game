@@ -10,6 +10,7 @@ describe('loadSettings and saveSettings', () => {
       sound: false,
       moveSound: 'Glass',
       theme: 'dark',
+      tileColor: 'Rose',
       picture: 'irises',
       numbers: false,
     } as const;
@@ -22,6 +23,7 @@ describe('loadSettings and saveSettings', () => {
       sound: true,
       moveSound: 'Tile slide',
       theme: 'system',
+      tileColor: 'Violet',
       picture: 'none',
       numbers: true,
     });
