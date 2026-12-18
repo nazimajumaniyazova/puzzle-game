@@ -74,6 +74,11 @@ export interface HeaderView {
    * a screen reader would hear every second.
    */
   showDaily(text: string): void;
+  /**
+   * Puts the board between the stats and the move buttons, where it is on screen, so Tab and a
+   * screen reader meet it there (ADR-0003).
+   */
+  holdBoard(board: HTMLElement): void;
 }
 
 const create = <K extends keyof HTMLElementTagNameMap>(
@@ -231,8 +236,12 @@ export function createHeader(actions: HeaderActions): HeaderView {
   setup.append(sizeLabel, newGame);
   const dailyLine = create('p', 'daily');
   dailyLine.hidden = true;
+  const status = create('div', 'status');
+  status.append(row, dailyLine, stats);
+  const buttons = create('div', 'actions');
+  buttons.append(tools, setup, solve);
   const controls = create('section', 'controls');
-  controls.append(row, dailyLine, stats, tools, setup, solve);
+  controls.append(status, buttons);
 
   const hintLine = create('p', 'hint');
   const notice = create('p', 'notice');
@@ -287,6 +296,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showHint(text) {
       hintLine.textContent = text;
+    },
+    holdBoard(board) {
+      status.after(board);
     },
   };
 }

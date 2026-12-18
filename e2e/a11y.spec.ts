@@ -76,8 +76,9 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     );
   }
   const names = reached.map(({ name }) => name);
-  // The top bar, then the controls card; Peek is hidden while the tiles show numbers.
-  expect(names.slice(0, 14)).toEqual([
+  // ADR-0003, in screen order: the top bar, the mode and stats, the board, then the buttons under
+  // it. Peek is hidden while the tiles show numbers.
+  expect(names.slice(0, 7)).toEqual([
     'Daily puzzle',
     'Picture gallery',
     'Lab',
@@ -85,6 +86,10 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     'Sound',
     'Settings',
     'Share puzzle',
+  ]);
+  // The 15 tiles, named by number and place.
+  expect(names.slice(7, 22).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
+  expect(names.slice(22)).toEqual([
     'Undo',
     'Redo',
     'Hint',
@@ -93,9 +98,36 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     'New game',
     'Solve for me',
   ]);
-  // Then the 15 tiles, named by number and place.
-  expect(names.slice(14).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
   expect(reached.every(({ outline }) => outline === 'solid')).toBe(true);
+});
+
+// ADR-0003 on a phone, where the controls stack in one column around the board: each control Tab
+// reaches next sits to the right in the same row, or below.
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('Tab moves through the stats, the board and the buttons in screen order', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const boxes = await page
+      .locator('.controls')
+      .locator('button:visible, select:visible')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { left, top, bottom } = node.getBoundingClientRect();
+          return { name: node.getAttribute('aria-label') ?? node.textContent, left, top, bottom };
+        }),
+      );
+    expect(boxes.length).toBeGreaterThan(20);
+    for (const [index, next] of boxes.entries()) {
+      const previous = boxes[index - 1];
+      if (previous === undefined) continue;
+      const sameRow = next.top < previous.bottom && previous.top < next.bottom;
+      const after = sameRow ? next.left > previous.left : next.top >= previous.bottom - 1;
+      expect(after, `${next.name} after ${previous.name}`).toBe(true);
+    }
+  });
 });
 
 test.describe('at 320 px wide', () => {

@@ -240,9 +240,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') offline.check();
 });
 const assistant = createAssistant(solver);
+header.holdBoard(board.element);
 app.append(
   header.element,
-  board.element,
   live.element,
   winDialog.element,
   recordsDialog.element,

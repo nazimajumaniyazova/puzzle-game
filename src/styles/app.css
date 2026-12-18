@@ -79,6 +79,7 @@
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: repeat(var(--rows), 1fr);
   grid-column: 1;
+  grid-row: 1 / -1;
   gap: clamp(var(--space-1), 0.65vw, var(--space-10px));
   width: 100%;
   aspect-ratio: var(--cols) / var(--rows);
@@ -466,14 +467,13 @@ svg {
 
 .top .button,
 .row .button,
-.controls > .button {
+.actions > .button {
   background: transparent;
   color: var(--color-muted);
 }
 
 .board,
-.controls {
-  grid-row: 3;
+.controls::before {
   background: var(--color-card);
   border-radius: 30px;
   box-shadow: var(--shadow-card);
@@ -511,12 +511,45 @@ svg {
   box-shadow: var(--shadow-blank);
 }
 
+/*
+ * The board sits between the stats and the move buttons in the DOM, as on a phone, so Tab meets it
+ * where it is on screen. On wide screens the controls span both columns: the board takes the first,
+ * and one card behind the stats and the buttons fills the second. The 1fr rows take the height a
+ * taller board adds, so the card keeps its own height and both stay centered on each other.
+ */
 .controls {
+  display: grid;
+  grid-column: 1 / 3;
+  grid-row: 3;
+  grid-template-columns: subgrid;
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+}
+
+.controls::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: stretch;
+}
+
+.status,
+.actions {
   display: flex;
   grid-column: 2;
   padding: var(--space-24px);
   flex-direction: column;
   gap: var(--space-20px);
+}
+
+.status {
+  grid-row: 2;
+  padding-bottom: 0;
+}
+
+.actions {
+  grid-row: 3;
+  padding-top: var(--space-20px);
 }
 
 .row,
@@ -610,7 +643,7 @@ svg {
   font-size: 17px;
 }
 
-.controls > .button {
+.actions > .button {
   margin-top: calc(-1 * var(--space-5px));
   width: 100%;
   font-size: 14px;
@@ -756,8 +789,14 @@ svg {
     width: 16px;
   }
 
-  .controls {
+  .controls,
+  .status,
+  .actions {
     display: contents;
+  }
+
+  .controls::before {
+    content: none;
   }
 
   .row,
@@ -765,7 +804,7 @@ svg {
   .tools,
   .setup,
   .daily,
-  .controls > .button {
+  .actions > .button {
     width: 100%;
   }
 
@@ -840,7 +879,7 @@ svg {
     font-size: 15px;
   }
 
-  .controls > .button {
+  .actions > .button {
     order: 8;
     background: var(--color-card);
   }
@@ -918,7 +957,7 @@ svg {
     color: var(--color-muted);
   }
 
-  .controls > .button {
+  .actions > .button {
     margin-top: 0;
   }
 }
