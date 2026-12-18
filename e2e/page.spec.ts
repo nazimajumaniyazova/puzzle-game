@@ -74,7 +74,9 @@ test('the production build sets the content security policy', async ({ page }) =
 test('a whole game breaks no rule of the policy', async ({ page }) => {
   await recordViolations(page);
   await page.goto(NEAR_SOLVED);
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Theme').selectOption('dark');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Control+z');
   await page.keyboard.press('ArrowLeft');

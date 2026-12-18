@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { GameMode, GameState, Records } from './index';
 import {
+  bestMoves,
   createGame,
   createSolved,
   gameReducer,
@@ -121,6 +122,21 @@ describe('recordWin', () => {
       moves: Math.min(...results.map(([, moves]) => moves)),
       solved: results.length,
     });
+  });
+});
+
+describe('bestMoves', () => {
+  it('reads the fewest moves for the game’s mode and size', () => {
+    const { records } = recordWin({}, won(4, 9000, 30));
+    const classic = createGame(createSolved(4, 4), 'classic');
+    expect(bestMoves(records, classic)).toBe(30);
+    expect(bestMoves(records, createGame(createSolved(3, 3), 'classic'))).toBeUndefined();
+    expect(bestMoves(records, createGame(createSolved(4, 4), 'daily'))).toBeUndefined();
+  });
+
+  it('has none for a shared puzzle, which keeps no records', () => {
+    const { records } = recordWin({}, won(4, 9000, 30));
+    expect(bestMoves(records, createGame(createSolved(4, 4), 'shared'))).toBeUndefined();
   });
 });
 

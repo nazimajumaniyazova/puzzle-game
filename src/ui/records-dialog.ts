@@ -1,9 +1,10 @@
 import type { Records } from '../core/index';
-import { formatTime } from './format';
+import { formatTime, progressLine } from './format';
 
 export interface RecordsDialogView {
   readonly element: HTMLDialogElement;
-  show(records: Records): void;
+  /** Shows the records under the number of games solved and the daily streak in days. */
+  show(records: Records, progress: { readonly solved: number; readonly streakDays: number }): void;
 }
 
 const MODES = [
@@ -86,14 +87,17 @@ export function createRecordsDialog(): RecordsDialogView {
 
   return {
     element,
-    show(records) {
+    show(records, { solved, streakDays }) {
       const tables = MODES.flatMap(([mode, name]) => {
         const sizes = records[mode];
         return sizes === undefined || Object.keys(sizes).length === 0
           ? []
           : [modeTable(name, sizes)];
       });
-      content.replaceChildren(...(tables.length > 0 ? tables : [create('p', 'No records yet.')]));
+      content.replaceChildren(
+        create('p', progressLine(solved, streakDays)),
+        ...(tables.length > 0 ? tables : [create('p', 'No records yet.')]),
+      );
       element.showModal();
     },
   };

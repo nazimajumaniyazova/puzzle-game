@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-// --color-bg in tokens.css: light-dark(#f4f7f8, #252525).
-const LIGHT_BG = 'rgb(244, 247, 248)';
-const DARK_BG = 'rgb(37, 37, 37)';
+// --color-bg in tokens.css: light-dark(#f5f3ff, #0f172a).
+const LIGHT_BG = 'rgb(245, 243, 255)';
+const DARK_BG = 'rgb(15, 23, 42)';
 
 const background = (page: Page): Promise<string> =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -20,6 +20,7 @@ test('follows the system theme until one is chosen', async ({ page }) => {
 test('a chosen theme wins over the system and survives a reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Theme').selectOption('light');
   expect(await background(page)).toBe(LIGHT_BG);
   await page.reload();
@@ -27,10 +28,22 @@ test('a chosen theme wins over the system and survives a reload', async ({ page 
   expect(await background(page)).toBe(LIGHT_BG);
 });
 
-// Choosing a theme must not end the game, unlike the Size menu would if it started one.
+test('after Settings close, the arrow keys move tiles again', async ({ page }) => {
+  await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Theme').selectOption('dark');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('dialog', { name: 'Solved!' })).toBeVisible();
+});
+
+// Only changing the board size starts a new game.
 test('choosing a theme keeps the game', async ({ page }) => {
   await page.goto('./?p=4x4.BCDEFGHIJKLMNOAP');
   await page.keyboard.press('ArrowRight');
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Theme').selectOption('dark');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('definition').nth(1)).toHaveText('1');
 });

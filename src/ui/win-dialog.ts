@@ -1,4 +1,5 @@
 import type { WinResult } from '../core/index';
+import { stars } from '../core/index';
 import { formatTime } from './format';
 
 interface WinSummary {
@@ -38,6 +39,30 @@ const withBest = (value: string, isNew: boolean, best: string | undefined): stri
   if (isNew) return `${value}, new best`;
   return best === undefined ? value : `${value}, best ${best}`;
 };
+
+const CONFETTI_PIECES = 36;
+
+/**
+ * Pieces of confetti that fall through the dialog once and are removed. Not for players who ask for
+ * reduced motion; the positions are random because they only decorate.
+ */
+function throwConfetti(dialog: HTMLDialogElement): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof dialog.animate !== 'function') return;
+  for (let i = 0; i < CONFETTI_PIECES; i++) {
+    const piece = document.createElement('i');
+    piece.className = 'confetti';
+    piece.style.left = `${String(Math.random() * 100)}%`;
+    dialog.append(piece);
+    const fall = piece.animate(
+      [{ transform: 'translateY(-20px)' }, { transform: 'translateY(440px) rotate(520deg)' }],
+      { duration: 900 + Math.random() * 700, delay: Math.random() * 400 },
+    );
+    fall.addEventListener('finish', () => {
+      piece.remove();
+    });
+  }
+}
 
 /**
  * The win screen on a native modal `<dialog>`: the browser traps focus inside it, closes it on
@@ -129,12 +154,24 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   close.textContent = 'Close';
   form.append(again, shareResult, solution, close);
 
-  element.append(title, list, summary, note, shareNote, spoken, form);
+  // Stars against the optimum, once it is known. An image to screen readers: three star characters
+  // would be read one by one as "black star, white star".
+  const rating = document.createElement('div');
+  rating.className = 'stars';
+  rating.setAttribute('role', 'img');
+  rating.title = 'Three stars for an optimal solution, two within 50% of it';
+  let played = 0;
+  element.append(title, rating, list, summary, note, shareNote, spoken, form);
   element.addEventListener('close', () => {
     actions.closed();
   });
 
   const setOptimum = (count: number | undefined): void => {
+    const earned = count === undefined ? 0 : stars(played, count);
+    rating.textContent = count === undefined ? '' : '★'.repeat(earned) + '☆'.repeat(3 - earned);
+    // Empty until the optimum is known, and then not an image of nothing.
+    rating.toggleAttribute('aria-hidden', count === undefined);
+    rating.setAttribute('aria-label', `${String(earned)} of 3 stars`);
     optimum.textContent = count === undefined ? '' : String(count);
     optimumTerm.hidden = count === undefined;
     optimum.hidden = count === undefined;
@@ -155,6 +192,7 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       else spoken.textContent = `Optimum ${String(count)}.`;
     },
     show({ timeMs, moves: count, result, daily }) {
+      played = count;
       setOptimum(undefined);
       shareResult.hidden = !daily;
       shareNote.textContent = '';
@@ -172,6 +210,7 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       spoken.textContent = '';
       describe();
       element.showModal();
+      throwConfetti(element);
       opening = true;
       setTimeout(() => {
         opening = false;

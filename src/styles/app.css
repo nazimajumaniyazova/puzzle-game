@@ -6,72 +6,33 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-}
-
-#app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: min(100vw - 2 * var(--space-3), var(--board-max));
-}
-
-/* The game's name (ADR-0007); a page needs one h1 for screen reader and search navigation. */
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats {
-  display: flex;
-  gap: var(--space-3);
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat {
-  display: flex;
-  gap: var(--space-1);
-}
-
 .stat-label,
 .stat-value {
   margin: 0;
 }
 
 .stat-value {
-  font-weight: 700;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
 .button,
 .select {
-  padding: var(--space-1) var(--space-2);
+  min-height: 42px;
+  padding: var(--space-10px) var(--space-14px);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 13px;
   background: var(--color-button);
   color: var(--color-button-text);
   font: inherit;
+  font-size: 15px;
+  font-weight: 800;
   cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
 }
 
 /* A pressed toggle (sound on) looks like a tile, so its state shows without reading the label. */
@@ -117,10 +78,11 @@ body {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: repeat(var(--rows), 1fr);
-  gap: var(--space-1);
+  grid-column: 1;
+  gap: clamp(var(--space-1), 0.65vw, var(--space-10px));
   width: 100%;
   aspect-ratio: var(--cols) / var(--rows);
-  padding: var(--space-1);
+  padding: clamp(var(--space-10px), 1.25vw, var(--space-18px));
   border-radius: var(--radius);
   background: var(--color-board);
   container-type: inline-size;
@@ -164,6 +126,13 @@ body {
   outline-offset: var(--focus-width);
 }
 
+.board .tile,
+.blank {
+  border-radius: calc(14cqi / var(--cols));
+  padding: 0;
+  min-width: 0;
+}
+
 /*
  * Picture mode: each tile shows the part of the picture that belongs in its solved cell. The
  * picture is scaled to the whole board, so a tile in column x shows x/(cols − 1) of the way across.
@@ -204,15 +173,18 @@ body {
 /* The win screen: a native modal dialog over a dimmed page. */
 .dialog {
   min-width: min(100vw - 2 * var(--space-3), 20rem);
-  padding: var(--space-3);
+  max-width: min(94vw, 540px);
+  padding: var(--space-24px);
   border: 0;
-  border-radius: var(--radius);
-  background: var(--color-board);
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
   color: var(--color-button-text);
 }
 
 .dialog::backdrop {
   background: var(--color-backdrop);
+  backdrop-filter: blur(5px);
 }
 
 .dialog-title {
@@ -269,10 +241,6 @@ body {
 }
 
 /* The Lab: a small board of cells to swap, then the rule worked through for it. */
-.lab {
-  max-inline-size: 36rem;
-}
-
 .lab .size {
   display: block;
   margin-top: var(--space-3);
@@ -330,6 +298,7 @@ body {
 /* The picture chooser: one radio per choice, with a preview of each painting. */
 .picture-options {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -343,8 +312,15 @@ body {
 
 .picture-option {
   display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   align-items: center;
+  justify-content: center;
+  padding: var(--space-10px);
+  border-radius: 16px;
+  background: var(--color-soft);
+  font-size: 14px;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -354,6 +330,8 @@ body {
 }
 
 .picture-thumb {
+  width: 90px;
+  height: 76px;
   border-radius: var(--radius);
   object-fit: cover;
 }
@@ -367,4 +345,580 @@ body {
 .picture-numbers input:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-width);
+}
+
+/*
+ * The Lavender design: the board and the controls as two cards over a valley on wide screens,
+ * stacked on narrow ones. These rules come last and refine the ones above.
+ */
+@font-face {
+  font-family: 'Nunito Variable';
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  display: block;
+  background-image:
+    radial-gradient(ellipse at 50% 15%, var(--color-card), transparent 70%),
+    linear-gradient(var(--color-bg), var(--color-bg-end));
+  background-color: var(--color-bg);
+  font-weight: 700;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url('./valley.svg');
+  background-position: bottom center;
+  background-size: 100% min(50vh, 38vw);
+  background-repeat: no-repeat;
+  opacity: 0.78;
+  filter: brightness(var(--valley-brightness));
+}
+
+#app {
+  width: min(1160px, 94%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: var(--board-side) 350px;
+  grid-template-rows: 82px 1fr auto 1.35fr;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  gap: 0 var(--space-36px);
+}
+
+.header {
+  display: contents;
+}
+
+.title,
+.top {
+  grid-area: 1/1/2/3;
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  justify-self: start;
+  font-size: 26px;
+  font-weight: 950;
+  letter-spacing: -1px;
+  gap: var(--space-14px);
+}
+
+.title::before {
+  content: '';
+  height: 17px;
+  width: 17px;
+  background: var(--color-logo-1);
+  border-radius: 5px;
+  box-shadow:
+    20px 0 var(--color-logo-2),
+    0 20px var(--color-logo-3),
+    20px 20px var(--color-logo-4);
+  transform: rotate(-9deg);
+  margin: 0 var(--space-17px) var(--space-21px) 0;
+}
+
+.top {
+  justify-self: end;
+  gap: var(--space-10px);
+}
+
+.nav,
+.row,
+.tools,
+.setup,
+.stats,
+.theme,
+.header .size,
+.stat {
+  display: flex;
+  align-items: center;
+}
+
+.nav {
+  gap: var(--space-3px);
+  margin-right: var(--space-12px);
+}
+
+.button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+  flex-shrink: 0;
+}
+
+.top .button,
+.row .button,
+.controls > .button {
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.board,
+.controls {
+  grid-row: 3;
+  background: var(--color-card);
+  border-radius: 30px;
+  box-shadow: var(--shadow-card);
+}
+
+.board:not(.has-picture) .tile,
+.setup .button {
+  /* One value for both layers: declared here, so it takes this tile's own --color-tile. */
+  --tile-face: var(--tile-shine), var(--color-tile);
+
+  background: var(--tile-face);
+  box-shadow: var(--shadow-tile);
+  color: var(--color-tile-text);
+  font-weight: 900;
+  text-shadow: var(--shadow-tile-text);
+}
+
+.board:not(.has-picture) .correct {
+  --color-tile: var(--color-tile-correct);
+
+  box-shadow: var(--shadow-tile-correct);
+}
+
+.board .tile[aria-disabled='false']:hover {
+  filter: brightness(1.1);
+}
+
+.board .tile.is-hinted,
+.board:not(.has-picture) .tile.is-hinted {
+  box-shadow: inset 0 0 0 var(--hint-ring-width) var(--color-hint-ring);
+}
+
+.blank {
+  background: var(--color-blank);
+  box-shadow: var(--shadow-blank);
+}
+
+.controls {
+  display: flex;
+  grid-column: 2;
+  padding: var(--space-24px);
+  flex-direction: column;
+  gap: var(--space-20px);
+}
+
+.row,
+.theme,
+.controls .size {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mode {
+  font-size: 25px;
+  font-weight: 950;
+  letter-spacing: -0.8px;
+  margin: 0 auto 0 0;
+}
+
+.stats {
+  margin: 0;
+  justify-content: space-around;
+  background: var(--color-soft);
+  padding: var(--space-14px) 0;
+  border-radius: 18px;
+}
+
+.stat {
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1px);
+  color: var(--color-ink);
+}
+
+.stat:nth-child(2) {
+  border-inline: 1px solid var(--color-line);
+  color: var(--color-stat-moves);
+}
+
+.stat:last-child {
+  color: var(--color-stat-best);
+}
+
+.stat-label {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-top: var(--space-3px);
+}
+
+.tools {
+  gap: var(--space-2);
+}
+
+.tools .button {
+  padding: var(--space-10px) 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 13px;
+  gap: var(--space-5px);
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+}
+
+.tools svg {
+  color: var(--color-ink);
+}
+
+.setup {
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-3);
+  gap: var(--space-3);
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.controls .size svg {
+  margin-right: var(--space-3px);
+  color: var(--color-ink);
+}
+
+.tools .button:nth-child(3) svg {
+  color: var(--color-bulb);
+  fill: var(--color-bulb-glow);
+}
+
+.controls .select {
+  margin-left: auto;
+  padding: var(--space-6px) var(--space-12px);
+  min-height: 36px;
+}
+
+.setup .button {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.controls > .button {
+  margin-top: calc(-1 * var(--space-5px));
+  width: 100%;
+  font-size: 14px;
+}
+
+.top .round,
+.row .button:last-child {
+  padding: var(--space-10px);
+  border-radius: 50%;
+  background: var(--color-card);
+  box-shadow: var(--shadow-round);
+}
+
+.row .button:last-child {
+  box-shadow: none;
+  background: var(--color-soft);
+}
+
+.top .active,
+.button:hover:not([aria-disabled='true']) {
+  background: var(--color-soft);
+  color: var(--color-ink);
+  transform: translateY(-1px);
+}
+
+.setup .button:hover:not([aria-disabled='true']) {
+  background: var(--color-tile);
+  color: var(--color-tile-text);
+}
+
+.messages {
+  grid-area: 4/1/5/3;
+  align-self: start;
+  text-align: center;
+  margin: var(--space-3) auto;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * An empty line takes no room, but stays in the page: the notice is a live region, and a screen
+ * reader may not announce one that appears together with its text, as display: none would make it.
+ */
+.messages p:empty {
+  position: absolute;
+}
+
+.messages p:not(:empty) {
+  padding: var(--space-10px);
+  background: var(--color-card);
+  border-radius: 14px;
+}
+
+.daily {
+  font-size: 14px;
+  color: var(--color-ink);
+}
+
+.theme {
+  margin-bottom: var(--space-3);
+}
+
+.picture-option:has(:checked) {
+  outline: 2px solid var(--color-ink);
+}
+
+.stars {
+  color: var(--color-stars);
+  font-size: 32px;
+}
+
+.confetti {
+  position: absolute;
+  top: -10px;
+  width: 7px;
+  height: 10px;
+  background: var(--color-confetti-1);
+  pointer-events: none;
+}
+
+.confetti:nth-child(3n) {
+  background: var(--color-confetti-2);
+}
+
+.confetti:nth-child(3n + 1) {
+  background: var(--color-confetti-3);
+}
+
+@media (width <= 960px) {
+  #app {
+    column-gap: var(--space-18px);
+    grid-template-columns: var(--board-side) 330px;
+  }
+
+  .nav .button {
+    padding: var(--space-2);
+    font-size: 14px;
+  }
+
+  .top {
+    gap: var(--space-1);
+  }
+
+  .title {
+    font-size: 22px;
+  }
+}
+
+@media (width <= 830px) {
+  #app {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14px);
+    padding: var(--space-12px) 0 var(--space-24px);
+    width: min(94%, 460px);
+  }
+
+  .title {
+    align-self: flex-start;
+    line-height: 42px;
+  }
+
+  .top {
+    margin-top: calc(-1 * var(--space-56px));
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .nav .button {
+    font-size: 13px;
+    gap: var(--space-1);
+    padding: var(--space-5px) var(--space-3px);
+  }
+
+  .nav svg {
+    width: 16px;
+  }
+
+  .controls {
+    display: contents;
+  }
+
+  .row,
+  .stats,
+  .tools,
+  .setup,
+  .daily,
+  .controls > .button {
+    width: 100%;
+  }
+
+  .row {
+    order: 1;
+  }
+
+  .daily {
+    order: 2;
+  }
+
+  .stats {
+    order: 3;
+    padding: var(--space-9px);
+    background: var(--color-card);
+  }
+
+  .stat {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: var(--space-6px);
+  }
+
+  .stat-value {
+    grid-column: 1/3;
+    font-size: 19px;
+    text-align: center;
+  }
+
+  .stat svg {
+    width: 16px;
+  }
+
+  .board {
+    order: 4;
+    gap: var(--space-6px);
+    border-radius: 22px;
+  }
+
+  .tools {
+    order: 5;
+  }
+
+  .tools .button {
+    padding: var(--space-2);
+    flex-direction: row;
+  }
+
+  .messages {
+    order: 6;
+    margin: 0;
+    display: contents;
+  }
+
+  .messages p {
+    order: 6;
+  }
+
+  .setup {
+    order: 7;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0;
+    border: none;
+    gap: var(--space-2);
+  }
+
+  .setup .button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .controls > .button {
+    order: 8;
+    background: var(--color-card);
+  }
+
+  .controls .size {
+    font-size: 14px;
+  }
+
+  .controls .size svg {
+    display: none;
+  }
+
+  .mode {
+    font-size: 22px;
+  }
+
+  body::before {
+    background-size: auto 45vh;
+  }
+}
+
+@media (width <= 420px) {
+  .tools .button,
+  .nav .button {
+    flex-direction: column;
+  }
+
+  .setup .button {
+    padding: var(--space-6px);
+  }
+
+  .controls .select {
+    padding: var(--space-1);
+  }
+
+  .controls .size {
+    gap: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+@media (width >= 831px) and (width <= 1050px) {
+  .nav .button {
+    font-size: 14px;
+    padding: var(--space-6px);
+    gap: var(--space-5px);
+  }
+
+  .nav {
+    margin-right: 0;
+  }
+
+  .top {
+    gap: var(--space-1);
+  }
+
+  .title {
+    font-size: 21px;
+  }
+}
+
+@media (width <= 830px) {
+  .tools .button[aria-disabled='true'] {
+    opacity: 1;
+    color: var(--color-muted);
+    background: var(--color-soft);
+  }
+
+  .tools .button[aria-disabled='true'] svg {
+    color: var(--color-muted);
+  }
+
+  .controls > .button {
+    margin-top: 0;
+  }
 }

@@ -9,22 +9,28 @@ import { loadSettings, saveSettings } from './app/settings';
 import { browserShareEnv, puzzleLink, share } from './app/share';
 import { createSolverClient } from './app/solver';
 import { createStore } from './app/store';
+import { loadStreak, saveStreak } from './app/streak';
 import type { GameState, Records } from './core/index';
 import {
+  bestMoves,
   createGame,
   createRng,
   createShuffled,
+  currentStreak,
   dailyPuzzle,
   decodePuzzle,
+  extendStreak,
   gameReducer,
   msUntilNextDay,
   recordWin,
+  solvedCount,
   utcDay,
 } from './core/index';
 import type { PictureChoice, SoundState } from './ui/index';
 import {
   announce,
   applyTheme,
+  applyTileColor,
   bindInput,
   createBoardView,
   createHeader,
@@ -32,6 +38,7 @@ import {
   createLiveRegion,
   createPictureDialog,
   createRecordsDialog,
+  createSettingsDialog,
   createSound,
   createWinDialog,
   dailyResult,
@@ -65,15 +72,42 @@ const initialGame = (): GameState => {
 };
 const store = createStore(gameReducer, initialGame());
 
-const sound = createSound();
 let settings = loadSettings();
-// Before anything is drawn, so the page does not flash in the other theme.
+// Before anything is drawn, so the page does not flash in the other theme or tile color.
 applyTheme(settings.theme);
+applyTileColor(settings.tileColor);
+const sound = createSound();
+const playClick = (): boolean => sound?.click(settings.moveSound) ?? false;
 // Set when the browser refuses to play, so the toggle stops offering sound.
 let soundFailed = false;
 const soundState = (): SoundState => {
   if (sound === undefined || soundFailed) return 'unavailable';
   return settings.sound ? 'on' : 'off';
+};
+
+const settingsDialog = createSettingsDialog({
+  setTheme(theme) {
+    settings = { ...settings, theme };
+    saveSettings(settings);
+    applyTheme(theme);
+  },
+  setTileColor(tileColor) {
+    settings = { ...settings, tileColor };
+    saveSettings(settings);
+    applyTileColor(tileColor);
+  },
+  setMoveSound(moveSound) {
+    settings = { ...settings, moveSound };
+    saveSettings(settings);
+  },
+  previewSound: playClick,
+});
+settingsDialog.showChoices(settings);
+
+/** The sound toggle and the sound settings follow whether sound is on, off or impossible. */
+const showSound = (): void => {
+  header.showSound(soundState());
+  settingsDialog.showSound(soundState());
 };
 
 const header = createHeader({
@@ -105,7 +139,9 @@ const header = createHeader({
     store.dispatch({ type, now: now() });
   },
   showRecords() {
-    recordsDialog.show(records);
+    // The calendar date, like the daily puzzle: a streak ends when a whole day passes without one.
+    const streakDays = currentStreak(streak, Date.now());
+    recordsDialog.show(records, { solved: solvedCount(records), streakDays });
   },
   showLab() {
     // Time in the Lab is not play time.
@@ -127,16 +163,13 @@ const header = createHeader({
     settings = { ...settings, sound: !settings.sound };
     // A failed save needs no notice of its own: autosave already says storage does not work.
     saveSettings(settings);
-    header.showSound(soundState());
+    showSound();
   },
-  setTheme(theme) {
-    settings = { ...settings, theme };
-    saveSettings(settings);
-    applyTheme(theme);
+  showSettings() {
+    settingsDialog.show();
   },
 });
-header.showSound(soundState());
-header.showTheme(settings.theme);
+showSound();
 const board = createBoardView();
 const winDialog = createWinDialog({
   playAgain() {
@@ -215,6 +248,7 @@ app.append(
   recordsDialog.element,
   labDialog.element,
   pictureDialog.element,
+  settingsDialog.element,
 );
 
 /** The picture on the tiles once it has loaded; undefined while they show numbers alone. */
@@ -309,12 +343,22 @@ let knownOptimum: { readonly game: GameState; readonly moves: number } | undefin
 
 const loadedRecords = loadRecords();
 let records: Records = loadedRecords.ok ? loadedRecords.records : {};
+let streak = loadStreak();
 
 /** Records the win at once, then opens the dialog when the board has finished moving. */
 const celebrate = (game: GameState, landed: Promise<void>): void => {
   const result = recordWin(records, game);
   if (result.counted) {
     records = result.records;
+    if (game.day !== undefined) {
+      // The calendar date: only the daily puzzle of today extends the streak.
+      const extended = extendStreak(streak, game.day, Date.now());
+      // A streak is only a count, so a failed save needs no notice beyond the records' one.
+      if (extended !== undefined && extended !== streak) saveStreak(extended);
+      streak = extended;
+    }
+    // The header's fewest moves may have changed with this win.
+    show(game);
     if (!saveRecords(records)) header.showNotice('Best results cannot be saved in this browser.');
   }
   // The dialog waits for the last tile to land (ADR-0003); the 2022 game opened it seconds late.
@@ -401,7 +445,7 @@ const showDaily = (): void => {
 setInterval(showDaily, 1000);
 
 const show = (state: GameState): void => {
-  header.render(state);
+  header.render(state, bestMoves(records, state));
   showDaily();
   const paused = state.status === 'paused';
   board.element.classList.toggle('is-paused', paused);
@@ -475,9 +519,9 @@ store.subscribe((next, prev, action) => {
   show(next);
   const said = announce(prev, next);
   if (said !== null) live.say(said);
-  if (soundState() === 'on' && isMove(prev, next) && sound?.click() === false) {
+  if (soundState() === 'on' && isMove(prev, next) && !playClick()) {
     soundFailed = true;
-    header.showSound(soundState());
+    showSound();
     header.showNotice('Sound is not available in this browser.');
   }
   // Once a game is played, its optimum is searched in the background; on 4×4 that also starts the

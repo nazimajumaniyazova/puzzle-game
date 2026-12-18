@@ -16,19 +16,19 @@ test('starts with no time, no moves and nothing to undo', async ({ page }) => {
   }
 });
 
-test('starts a new game of the chosen size', async ({ page }) => {
+test('changing the size starts a fresh board immediately', async ({ page }) => {
   await page.goto('./');
+  await page.locator('.board .tile[aria-disabled="false"]').first().click();
   await page.locator('.header').getByLabel('Size').selectOption('3');
-  await expect(page.getByRole('group', { name: 'Board, 4 by 4' })).toBeVisible();
-  await page.getByRole('button', { name: 'New game' }).click();
   const board = page.getByRole('group', { name: 'Board, 3 by 3' });
   await expect(board.getByRole('button')).toHaveCount(8);
+  await expect(page.getByRole('definition').nth(1)).toHaveText('0');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('restores the game after a reload', async ({ page }) => {
   await page.goto('./');
   await page.locator('.header').getByLabel('Size').selectOption('5');
-  await page.getByRole('button', { name: 'New game' }).click();
   const before = await order(page);
   await page.reload();
   await expect(page.getByRole('group', { name: 'Board, 5 by 5' })).toBeVisible();

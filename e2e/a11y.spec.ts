@@ -76,21 +76,22 @@ test('Tab reaches every control and tile, and each shows a focus ring', async ({
     );
   }
   const names = reached.map(({ name }) => name);
+  // The top bar, then the controls card; Peek is hidden while the tiles show numbers.
   expect(names.slice(0, 14)).toEqual([
-    expect.stringContaining('3×3'),
-    'New game',
     'Daily puzzle',
+    'Picture gallery',
+    'Lab',
+    'Records',
+    'Sound',
+    'Settings',
     'Share puzzle',
     'Undo',
     'Redo',
     'Hint',
-    'Solve for me',
     'Pause',
-    'Records',
-    'Lab',
-    'Picture',
-    'Sound',
-    expect.stringContaining('System'),
+    expect.stringContaining('3×3'),
+    'New game',
+    'Solve for me',
   ]);
   // Then the 15 tiles, named by number and place.
   expect(names.slice(14).every((name) => /^\d+, row \d, column \d$/.test(name))).toBe(true);
