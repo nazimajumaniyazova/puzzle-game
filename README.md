@@ -3,7 +3,7 @@
 A sliding puzzle from 3×3 to 8×8 that only deals boards you can solve, and can show you the
 shortest way to solve them. It plays offline and installs on a phone.
 
-![A 4×4 game: a wasted move and back, a few moves, a hint on tile 6, then the win dialog with 13 moves against an optimum of 11](docs/demo.gif)
+![A 4×4 game: a wasted move and back, a few moves, a hint on tile 6, then the win dialog with 13 moves against an optimum of 11 and two of three stars](docs/demo.gif)
 
 **[Play](https://nazimajumaniyazova.github.io/puzzle-game/)**
 
@@ -11,9 +11,10 @@ shortest way to solve them. It plays offline and installs on a phone.
 
 - **Only solvable boards**, from 3×3 to 8×8, by a rule the tests prove (see below).
 - **Hints and the optimum.** A hint lights up the next tile to move. After a win the game shows
-  the shortest solution from the starting board, compares it with your moves and can play it
-  back. "Solve for me" finishes the game for you.
-- **Daily puzzle.** The same board for everyone each day (UTC), with a result to share.
+  the shortest solution from the starting board, compares it with your moves, rates the game
+  with one to three stars and can play the solution back. "Solve for me" finishes the game for you.
+- **Daily puzzle.** The same board for everyone each day (UTC), with a result to share and a
+  streak of days in a row in Records.
 - **Share a board.** A link opens the exact puzzle you are playing, from its first move.
 - **Lab.** Arrange any board by hand or paste a link, see why it can or cannot be solved, and get
   its shortest solution.
@@ -23,8 +24,8 @@ shortest way to solve them. It plays offline and installs on a phone.
   each size; pause stops the clock.
 - **Offline and installable.** After one visit it loads with no network, and it can be added to
   the home screen like an app. A new version never interrupts a game.
-- **Light and dark themes**, a soft click on each move, and animation that follows the system's
-  reduced-motion setting.
+- **Your look and sound.** Light and dark themes, three tile colors, ten move sounds to preview
+  in Settings, and animation that follows the system's reduced-motion setting.
 - **Accessible.** Every tile is a button named by its number and place, the keyboard reaches
   everything, and a screen reader hears each move and the win. axe checks every screen in CI.
 
@@ -123,7 +124,7 @@ flowchart TD
 ```
 
 - **No framework** ([ADR-0001](docs/adr/0001-architecture-and-state.md)): one screen, a reducer,
-  a 40-line store and a render function. The game is 14 kB of JavaScript after compression.
+  a 40-line store and a render function. The game is 17 kB of JavaScript after compression.
 - **The core is pure**: no DOM, timers, `Math.random` or `Date`. Time arrives in actions and
   randomness through a seed. The compiler and ESLint enforce the layers.
 - **Expected failures are values.** A broken link, a corrupted save or an unreadable photo comes
