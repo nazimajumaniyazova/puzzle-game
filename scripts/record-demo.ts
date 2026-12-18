@@ -11,7 +11,7 @@ import { preview } from 'vite';
 // One optimal solution only (11 moves), so the hint is always the tile this script expects.
 const BOARD = '4x4.FBCDGHLEJKPINOAM';
 const SOLUTION = [15, 11, 7, 6, 5, 1, 2, 3, 4, 8, 12];
-const SIZE = { width: 460, height: 720 };
+const SIZE = { width: 390, height: 844 };
 const OUT = join(import.meta.dirname, '..', 'docs', 'demo.gif');
 
 const server = await preview({ preview: { port: 4318, strictPort: true } });
@@ -51,7 +51,10 @@ try {
   await page.waitForTimeout(1800);
 
   for (const tile of SOLUTION.slice(3)) await move(tile, 380);
-  await page.getByRole('dialog', { name: 'Solved!' }).getByText('Optimum').waitFor();
+  await page
+    .getByRole('dialog', { name: 'Solved!' })
+    .getByText('Optimum', { exact: true })
+    .waitFor();
   await page.waitForTimeout(3500);
   await context.close();
 
