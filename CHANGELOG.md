@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.4.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.2...v2.4.0) (2026-12-18)
+
+
+### Features
+
+* **ui:** refresh the puzzle board and add move sound controls ([#144](https://github.com/nazimajumaniyazova/puzzle-game/issues/144)) ([f598ca3](https://github.com/nazimajumaniyazova/puzzle-game/commit/f598ca31e625c2dbdab290c40055cd522226147f))
+
+
+### Bug Fixes
+
+* **ui:** put the board between the stats and the buttons in tab order ([#149](https://github.com/nazimajumaniyazova/puzzle-game/issues/149)) ([7e4d97d](https://github.com/nazimajumaniyazova/puzzle-game/commit/7e4d97d753bceb02444fbd0920a7276d55da0954)), closes [#148](https://github.com/nazimajumaniyazova/puzzle-game/issues/148)
+
+
+### Documentation
+
+* re-record the demo gif for the lavender design ([#146](https://github.com/nazimajumaniyazova/puzzle-game/issues/146)) ([9789803](https://github.com/nazimajumaniyazova/puzzle-game/commit/97898032f1673094b2b7a5be81f47eec9ae1818f)), closes [#145](https://github.com/nazimajumaniyazova/puzzle-game/issues/145)
+
 ## [2.3.2](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.1...v2.3.2) (2026-12-15)
 
 
