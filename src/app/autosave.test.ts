@@ -72,7 +72,8 @@ describe('startAutosave', () => {
     store.dispatch({ type: 'slide', direction: 'left', now: 0 });
     const restored = restoreGame(storage);
     expect(restored.ok && restored.state.board).toEqual(store.getState().board);
-    expect(restored.ok && restored.state.status).toBe('paused');
+    // Ready, not paused: the board takes moves at once and the clock waits for the next one.
+    expect(restored.ok && restored.state.status).toBe('ready');
   });
 
   // A running game is saved as paused at the moment of saving. The clock also pauses the game when

@@ -27,7 +27,8 @@ interface GameFields {
 
 /**
  * A game. The status is a tagged union: only a playing game has a running clock (`resumedAt`).
- * Time never comes from the clock inside the core; every action brings its own `now`.
+ * A ready game waits for a move to start it: a new game, or a saved one opened again. Time never
+ * comes from the clock inside the core; every action brings its own `now`.
  */
 export type GameState =
   | (GameFields & { readonly status: 'ready' | 'paused' | 'solved' })
@@ -118,9 +119,13 @@ function advance(
   return { ...fields, status: 'playing', resumedAt };
 }
 
-/** A move or slide: allowed before the first move and while playing. */
+/** Moves, undo and redo apply to a ready game, which they start, and to a playing one. */
+const takesMoves = (state: GameState): boolean =>
+  state.status === 'ready' || state.status === 'playing';
+
+/** A move or slide. */
 function play(state: GameState, next: PuzzleState, now: number): GameState {
-  if (state.status === 'paused' || state.status === 'solved' || next === state.board) return state;
+  if (!takesMoves(state) || next === state.board) return state;
   return advance(state, next, { past: [...state.past, state.board], future: [] }, now);
 }
 
@@ -142,13 +147,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return play(state, slide(state.board, action.direction), action.now);
     case 'undo': {
       const previous = state.past.at(-1);
-      if (state.status !== 'playing' || previous === undefined) return state;
+      if (!takesMoves(state) || previous === undefined) return state;
       const history = { past: state.past.slice(0, -1), future: [state.board, ...state.future] };
       return advance(state, previous, history, action.now);
     }
     case 'redo': {
       const [next, ...rest] = state.future;
-      if (state.status !== 'playing' || next === undefined) return state;
+      if (!takesMoves(state) || next === undefined) return state;
       return advance(state, next, { past: [...state.past, state.board], future: rest }, action.now);
     }
     case 'pause':

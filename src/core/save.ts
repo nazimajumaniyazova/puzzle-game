@@ -7,7 +7,8 @@ import type { PuzzleState } from './types';
 /**
  * A saved game as plain JSON, version 1. Boards are stored as `encodePuzzle` text, which keeps a
  * long undo history small. A running game is saved as paused: nobody plays while the page is
- * closed, so the clock must not run until the player is back.
+ * closed, so the clock must not run until the player is back. It comes back ready, so the clock
+ * starts again with the player's next move.
  */
 interface SaveData {
   readonly version: 1;
@@ -111,6 +112,9 @@ export function fromSave(value: unknown): LoadResult {
   if (past === undefined || future === undefined || board === undefined) return failed;
 
   const fields = { mode, start, board, past, future, moves, accumulatedMs, hints, assisted };
-  if (isDay(day)) return { ok: true, state: { ...fields, day, status } };
-  return { ok: true, state: { ...fields, status } };
+  // A paused game comes back ready: the board takes moves at once and, as in a new game, the
+  // clock starts with the next one. A faded board that waits for Resume looks broken (#153).
+  const restored = status === 'paused' ? 'ready' : status;
+  if (isDay(day)) return { ok: true, state: { ...fields, day, status: restored } };
+  return { ok: true, state: { ...fields, status: restored } };
 }

@@ -58,3 +58,24 @@ test('starts a new game when the save is corrupted, and says so', async ({ page 
   );
   await expect(page.locator('.board .tile')).toHaveCount(15);
 });
+
+// Opening the page again must not show a faded board that waits for Resume (#153).
+test('a game restored on opening takes a move at once', async ({ page }) => {
+  // Two moves from solved: 14 and 15 are each one place to the right of home.
+  await page.goto('./?p=4x4.BCDEFGHIJKLMNAOP');
+  await page.getByRole('button', { name: '14, row 4, column 3' }).click();
+  await expect(page.getByRole('definition').nth(1)).toHaveText('1');
+  await page.reload();
+
+  await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  );
+  await page.getByRole('button', { name: '14, row 4, column 2' }).click();
+  await expect(page.getByRole('definition').nth(1)).toHaveText('2');
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  );
+});

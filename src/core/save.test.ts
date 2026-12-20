@@ -8,6 +8,7 @@ import {
   createRng,
   createShuffled,
   createSolved,
+  elapsedMs,
   fromSave,
   gameReducer,
   isSolvable,
@@ -63,6 +64,30 @@ describe('fromSave', () => {
     });
   });
 
+  // Opening the page again must not show a faded board that waits for Resume (#153).
+  it('brings a paused game back ready: the clock starts with the next move, undo or redo', () => {
+    const played = [
+      { type: 'slide', direction: 'down', now: 1000 },
+      { type: 'slide', direction: 'right', now: 2000 },
+      { type: 'undo', now: 3000 },
+    ] as const satisfies readonly GameAction[];
+    const playing = played.reduce<GameState>(gameReducer, createGame(START, 'classic'));
+    const restored = fromSave(throughStorage(toSave(playing, 4000)));
+    if (!restored.ok) throw new Error('the save did not load');
+    const { state } = restored;
+    expect(state).toMatchObject({ status: 'ready', moves: 3, accumulatedMs: 3000 });
+
+    for (const action of [
+      { type: 'slide', direction: 'up', now: 60_000 },
+      { type: 'undo', now: 60_000 },
+      { type: 'redo', now: 60_000 },
+    ] as const satisfies readonly GameAction[]) {
+      const next = gameReducer(state, action);
+      expect(next.status).toBe('playing');
+      expect(elapsedMs(next, 61_000)).toBe(4000);
+    }
+  });
+
   it('restores a won game, which ends on the solved board', () => {
     const oneMoveLeft = slide(createSolved(3), 'right');
     const won = gameReducer(createGame(oneMoveLeft, 'classic'), {
@@ -108,9 +133,10 @@ describe('properties', () => {
   });
 
   test.prop([playedGame, fc.nat({ max: 100_000 })])(
-    'a saved game comes back as it was, paused if it was running',
+    'a saved game comes back as it was, but ready if it was running or paused',
     (state, now) => {
-      const expected = gameReducer(state, { type: 'pause', now: 31_000 + now });
+      const stopped = gameReducer(state, { type: 'pause', now: 31_000 + now });
+      const expected = stopped.status === 'paused' ? { ...stopped, status: 'ready' } : stopped;
       expect(fromSave(throughStorage(toSave(state, 31_000 + now)))).toEqual({
         ok: true,
         state: expected,

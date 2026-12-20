@@ -43,6 +43,10 @@ const boardAt = (model: Model, index: number): PuzzleState => {
 
 const current = (model: Model): PuzzleState => boardAt(model, model.cursor);
 
+/** Undo and redo apply to a ready game (a restored one can have history) and a playing one. */
+const takesMoves = (model: Model): boolean =>
+  model.status === 'ready' || model.status === 'playing';
+
 /** Tiles moved between two boards one action apart: how far the blank traveled. */
 const tilesMoved = (a: PuzzleState, b: PuzzleState): number => {
   const [from, to] = [a.tiles.indexOf(0), b.tiles.indexOf(0)];
@@ -135,7 +139,7 @@ class Slide extends BoardChange {
 
 class Undo extends GameCommand {
   update(model: Model): void {
-    if (model.status === 'playing' && model.cursor > 0) goTo(model, model.cursor - 1);
+    if (takesMoves(model) && model.cursor > 0) goTo(model, model.cursor - 1);
   }
   action(now: number): GameAction {
     return { type: 'undo', now };
@@ -147,7 +151,7 @@ class Undo extends GameCommand {
 
 class Redo extends GameCommand {
   update(model: Model): void {
-    if (model.status === 'playing' && model.cursor < model.boards.length - 1) {
+    if (takesMoves(model) && model.cursor < model.boards.length - 1) {
       goTo(model, model.cursor + 1);
     }
   }
