@@ -13,7 +13,7 @@ export interface ClockEnv {
 }
 
 // performance.now() is monotonic, so changing the system clock mid-game does not change the time.
-// It restarts on reload, which is safe: a saved game is always paused (see toSave).
+// It restarts on reload, which is safe: a saved game comes back ready, with no clock running.
 const browserEnv = (): ClockEnv => ({
   now: () => performance.now(),
   requestFrame: (callback) => requestAnimationFrame(callback),

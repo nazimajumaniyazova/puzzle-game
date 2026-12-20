@@ -33,8 +33,7 @@ test('after one visit the game loads and plays offline, with its picture and sol
   await expect(page.locator('.board')).toHaveClass(/has-picture/);
   // No notice that the picture failed (WebKit may still say it has no sound).
   await expect(page.getByRole('status')).not.toContainText('picture');
-  // Autosave keeps a game in progress as paused.
-  await page.getByRole('button', { name: 'Resume' }).click();
+  // The restored game takes moves at once.
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   // The win dialog asks the solver worker for the optimum, so the worker loaded offline too.

@@ -263,12 +263,12 @@ export function createHeader(actions: HeaderActions): HeaderView {
       // The select follows the board, which a daily puzzle, a link or a restored game can resize.
       size.value = String(state.board.rows);
       const playing = state.status === 'playing';
-      setDisabled(undo, !playing || state.past.length === 0);
-      setDisabled(redo, !playing || state.future.length === 0);
-      // Help applies before the first move and while playing, like a move does.
-      const helps = playing || state.status === 'ready';
-      setDisabled(hint, !helps);
-      setDisabled(solve, !helps);
+      // A ready game (new, or restored on opening) takes moves like a playing one, and so does help.
+      const active = playing || state.status === 'ready';
+      setDisabled(undo, !active || state.past.length === 0);
+      setDisabled(redo, !active || state.future.length === 0);
+      setDisabled(hint, !active);
+      setDisabled(solve, !active);
       const paused = state.status === 'paused';
       pause.textContent = paused ? 'Resume' : 'Pause';
       addIcon(pause, paused ? Play : Pause);
