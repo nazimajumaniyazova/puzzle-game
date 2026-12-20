@@ -80,7 +80,6 @@ export function createRecordsDialog(): RecordsDialogView {
   form.className = 'dialog-actions';
   const close = create('button', 'Close');
   close.className = 'button';
-  close.autofocus = true;
   form.append(close);
 
   element.append(title, content, note, form);
@@ -98,6 +97,9 @@ export function createRecordsDialog(): RecordsDialogView {
         create('p', progressLine(solved, streakDays)),
         ...(tables.length > 0 ? tables : [create('p', 'No records yet.')]),
       );
+      // Set on opening, not when built: an element that has autofocus when it joins the page is
+      // focused at once, which a frame from another site refuses with a console error.
+      close.autofocus = true;
       element.showModal();
     },
   };

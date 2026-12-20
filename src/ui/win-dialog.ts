@@ -117,7 +117,6 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
   again.type = 'button';
   again.className = 'button';
   again.textContent = 'Play again';
-  again.autofocus = true;
   again.addEventListener('click', () => {
     element.close();
     actions.playAgain();
@@ -209,6 +208,9 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       note.hidden = counted;
       spoken.textContent = '';
       describe();
+      // Set on opening, not when built: an element that has autofocus when it joins the page is
+      // focused at once, which a frame from another site refuses with a console error.
+      again.autofocus = true;
       element.showModal();
       throwConfetti(element);
       opening = true;
