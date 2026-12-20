@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.4.1](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.4.0...v2.4.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **core:** bring a saved game back ready instead of paused ([#154](https://github.com/nazimajumaniyazova/puzzle-game/issues/154)) ([4075e45](https://github.com/nazimajumaniyazova/puzzle-game/commit/4075e45ce54f293ecd71a83aaa42548985e0701b)), closes [#153](https://github.com/nazimajumaniyazova/puzzle-game/issues/153)
+* **ui:** set dialog autofocus on opening, not when built ([#151](https://github.com/nazimajumaniyazova/puzzle-game/issues/151)) ([91a8edb](https://github.com/nazimajumaniyazova/puzzle-game/commit/91a8edb64242be9c0810fe8c2e56e23a38c1504c)), closes [#150](https://github.com/nazimajumaniyazova/puzzle-game/issues/150)
+
 ## [2.4.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.3.2...v2.4.0) (2026-12-18)
 
 
