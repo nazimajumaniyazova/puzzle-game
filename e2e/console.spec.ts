@@ -31,3 +31,35 @@ test('a whole game writes nothing to the console', async ({ page }) => {
 
   expect(messages).toEqual([]);
 });
+
+// A game portal shows the game in a frame from another origin, where browsers refuse autofocus
+// and log an error for each element that asks for it while the page loads.
+test('inside another site’s frame, the game writes nothing to the console', async ({
+  page,
+  context,
+  baseURL,
+  browserName,
+}) => {
+  // The portal is another origin on localhost; Chrome loads localhost into another origin's page
+  // only with this permission. WebKit has no such check.
+  if (browserName === 'chromium') await context.grantPermissions(['local-network-access']);
+  const messages: string[] = [];
+  page.on('console', (message) => messages.push(`${message.type()}: ${message.text()}`));
+  page.on('pageerror', (error) => messages.push(`uncaught: ${error.message}`));
+  await page.route('http://localhost:4199/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<iframe src="${String(baseURL)}?p=4x4.BCDEFGHIJKLMNOAP" width="1000" height="700"></iframe>`,
+    }),
+  );
+
+  await page.goto('http://localhost:4199/');
+  const game = page.frameLocator('iframe');
+  await game.getByRole('button', { name: 'Records' }).click();
+  await expect(game.getByRole('button', { name: 'Close' })).toBeFocused();
+  await game.getByRole('button', { name: 'Close' }).click();
+  await game.getByRole('button', { name: '15, row 4, column 4' }).click();
+  await expect(game.getByRole('button', { name: 'Play again' })).toBeFocused();
+
+  expect(messages).toEqual([]);
+});
