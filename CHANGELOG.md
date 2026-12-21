@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.5.0](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.4.1...v2.5.0) (2026-12-21)
+
+
+### Features
+
+* **app:** leave out sharing and the offline worker in a portal frame ([#158](https://github.com/nazimajumaniyazova/puzzle-game/issues/158)) ([0bf8602](https://github.com/nazimajumaniyazova/puzzle-game/commit/0bf8602ea5a818b099dbe3009794a099eedab2eb)), closes [#157](https://github.com/nazimajumaniyazova/puzzle-game/issues/157)
+
+
+### Bug Fixes
+
+* **styles:** fit the whole game on short and wide screens ([#156](https://github.com/nazimajumaniyazova/puzzle-game/issues/156)) ([38ea3c9](https://github.com/nazimajumaniyazova/puzzle-game/commit/38ea3c92d71415829a8fda550dcaa0122809b4dc)), closes [#155](https://github.com/nazimajumaniyazova/puzzle-game/issues/155)
+
 ## [2.4.1](https://github.com/nazimajumaniyazova/puzzle-game/compare/v2.4.0...v2.4.1) (2026-12-20)
 
 
