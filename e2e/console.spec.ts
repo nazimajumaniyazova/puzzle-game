@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openInPortal } from './portal';
+
 // Old issue 11: the 2022 game left console.log calls behind. ESLint's no-console rule stops new
 // ones in the source; this test also catches what the browser logs, such as uncaught errors.
 
@@ -40,21 +42,14 @@ test('inside another site’s frame, the game writes nothing to the console', as
   baseURL,
   browserName,
 }) => {
-  // The portal is another origin on localhost; Chrome loads localhost into another origin's page
-  // only with this permission. WebKit has no such check.
-  if (browserName === 'chromium') await context.grantPermissions(['local-network-access']);
   const messages: string[] = [];
   page.on('console', (message) => messages.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => messages.push(`uncaught: ${error.message}`));
-  await page.route('http://localhost:4199/', (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: `<iframe src="${String(baseURL)}?p=4x4.BCDEFGHIJKLMNOAP" width="1000" height="700"></iframe>`,
-    }),
-  );
-
-  await page.goto('http://localhost:4199/');
-  const game = page.frameLocator('iframe');
+  const game = await openInPortal(page, context, {
+    baseURL,
+    browserName,
+    query: '?p=4x4.BCDEFGHIJKLMNOAP',
+  });
   await game.getByRole('button', { name: 'Records' }).click();
   await expect(game.getByRole('button', { name: 'Close' })).toBeFocused();
   await game.getByRole('button', { name: 'Close' }).click();

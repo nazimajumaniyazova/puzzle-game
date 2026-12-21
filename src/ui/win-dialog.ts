@@ -6,8 +6,8 @@ interface WinSummary {
   readonly timeMs: number;
   readonly moves: number;
   readonly result: WinResult;
-  /** A daily game, whose result can be shared. */
-  readonly daily: boolean;
+  /** A daily game whose result can be shared: not inside a game portal's frame (ADR-0010). */
+  readonly shareable: boolean;
 }
 
 export interface WinDialogActions {
@@ -190,10 +190,10 @@ export function createWinDialog(actions: WinDialogActions): WinDialogView {
       if (opening) describe();
       else spoken.textContent = `Optimum ${String(count)}.`;
     },
-    show({ timeMs, moves: count, result, daily }) {
+    show({ timeMs, moves: count, result, shareable }) {
       played = count;
       setOptimum(undefined);
-      shareResult.hidden = !daily;
+      shareResult.hidden = !shareable;
       shareNote.textContent = '';
       const { counted } = result;
       // A game that does not count is not compared with the records either.

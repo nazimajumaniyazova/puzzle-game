@@ -1,6 +1,7 @@
 import { createAssistant, OPTIMUM_BUDGET_MS } from './app/assist';
 import { restoreGame, startAutosave } from './app/autosave';
 import { startClock } from './app/clock';
+import { isEmbedded } from './app/embed';
 import { keepOffline } from './app/offline';
 import { browserPhotoStore, deletePhoto, loadPhoto, savePhoto } from './app/photo';
 import { loadRecords, saveRecords } from './app/records';
@@ -65,6 +66,8 @@ const link = new URLSearchParams(location.search).get('p');
 if (link !== null) history.replaceState(null, '', location.pathname);
 const linked = link === null ? undefined : decodePuzzle(link);
 const restored = restoreGame();
+// Inside a game portal's frame, sharing and the offline worker are left out (ADR-0010).
+const embedded = isEmbedded();
 
 const initialGame = (): GameState => {
   if (linked?.ok) return createGame(linked.state, 'shared');
@@ -228,10 +231,13 @@ const pictureDialog = createPictureDialog({
   },
 });
 const live = createLiveRegion();
-// Only the production build has sw.js; in development the dev server reloads modules itself.
+// Only the production build has sw.js; in development the dev server reloads modules itself. A game
+// portal serves and caches the files itself, so inside its frame there is no worker (ADR-0010).
 const offline = keepOffline(new URL('sw.js', document.baseURI).href, {
   container:
-    import.meta.env.PROD && 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
+    import.meta.env.PROD && !embedded && 'serviceWorker' in navigator
+      ? navigator.serviceWorker
+      : undefined,
   reload() {
     location.reload();
   },
@@ -365,8 +371,8 @@ const celebrate = (game: GameState, landed: Promise<void>): void => {
   // If a new game started meanwhile, the dialog is no longer about the board on screen.
   void landed.then(() => {
     if (store.getState() !== game) return;
-    const daily = game.mode === 'daily';
-    winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result, daily });
+    const shareable = game.mode === 'daily' && !embedded;
+    winDialog.show({ timeMs: game.accumulatedMs, moves: game.moves, result, shareable });
     // After show(), which clears the last game's optimum: this one may already be known.
     return assistant.optimum(game).then((moves) => {
       if (moves === undefined || store.getState() !== game) return;
@@ -569,6 +575,8 @@ bindInput(board.element, {
     );
   },
 });
+
+header.showShare(!embedded);
 
 if (linked !== undefined && !linked.ok) {
   header.showNotice(linkErrorNotice(linked.error));

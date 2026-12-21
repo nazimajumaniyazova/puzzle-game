@@ -9,6 +9,7 @@
   "scripts": {
     "bench": "vitest bench --run --reporter=verbose",
     "build": "tsc -b && vite build",
+    "build:portal": "tsc -b && vite build --base ./ --outDir dist/portal",
     "demo": "pnpm build && node scripts/record-demo.ts",
     "dev": "vite",
     "e2e": "playwright test",

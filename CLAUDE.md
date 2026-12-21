@@ -34,6 +34,7 @@ workflow. Every new dependency or abstraction must solve a named problem of _thi
 | `pnpm e2e`                          | Playwright against the production build            |
 | `pnpm size`                         | Bundle budget (size-limit) for the last build      |
 | `pnpm demo`                         | Record `docs/demo.gif` for the README (ffmpeg)     |
+| `pnpm build:portal`                 | Build with relative paths into `dist/portal`       |
 
 ## Layers
 

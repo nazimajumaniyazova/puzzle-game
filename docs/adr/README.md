@@ -25,3 +25,4 @@ rewritten.
 | [0007](0007-game-name.md)                         | The game's name                         | Accepted |
 | [0008](0008-picture-storage.md)                   | Keeping the player's picture            | Accepted |
 | [0009](0009-offline-and-install.md)               | Playing offline and installing the game | Accepted |
+| [0010](0010-game-portal-frame.md)                 | Running inside a game portal's frame    | Accepted |
