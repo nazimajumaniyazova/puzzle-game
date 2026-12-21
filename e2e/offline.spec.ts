@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { openInPortal } from './portal';
+
 // The other specs block service workers (playwright.config.ts); these are about one.
 test.use({ serviceWorkers: 'allow' });
 
@@ -73,4 +75,27 @@ test('a new version waits while a game is played and takes over at the next one'
   await expect(moves(page)).toHaveText('0');
   const active = await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL);
   expect(active).toMatch(/sw\.js\?release=next$/);
+});
+
+// ADR-0010: a game portal serves and caches the files itself, and a link built inside its frame
+// would lead to a bare copy of the game, so the frame gets neither the worker nor Share.
+test('inside another site’s frame there is no worker and no Share', async ({
+  page,
+  context,
+  baseURL,
+  browserName,
+}) => {
+  const game = await openInPortal(page, context, { baseURL, browserName });
+  await expect(game.locator('.board .tile')).toHaveCount(15);
+  await expect(game.getByRole('button', { name: 'Share puzzle' })).toBeHidden();
+  const frame = page.frames().find((candidate) => candidate !== page.mainFrame());
+  if (frame === undefined) throw new Error('the game frame is missing');
+  await frame.waitForLoadState('load');
+  // A negative check: the page itself registers its worker right after loading (see above).
+  await page.waitForTimeout(1000);
+  const workers = await frame.evaluate(async () => {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    return registrations.length;
+  });
+  expect(workers).toBe(0);
 });

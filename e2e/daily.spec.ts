@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { openInPortal } from './portal';
 import { stub } from './share-stub';
 
 const SAVE_KEY = 'puzzle-game:save:v1';
@@ -108,4 +109,20 @@ test('a classic win has nothing to share', async ({ page }) => {
   await page.keyboard.press('ArrowLeft');
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).getByRole('button', { name: 'Share result' })).toBeHidden();
+});
+
+// ADR-0010: inside a game portal's frame, the link in the result would lead out of the portal.
+test('inside a game portal’s frame a daily result has nothing to share', async ({
+  page,
+  context,
+  baseURL,
+  browserName,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T23:59:00Z'));
+  await seedNearlyWonDaily(page);
+  const game = await openInPortal(page, context, { baseURL, browserName });
+  await game.getByRole('button', { name: '15, row 4, column 4' }).click();
+  const won = game.getByRole('dialog', { name: 'Solved!' });
+  await expect(won).toBeVisible();
+  await expect(won.getByRole('button', { name: 'Share result' })).toBeHidden();
 });

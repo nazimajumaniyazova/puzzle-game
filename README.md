@@ -180,6 +180,21 @@ pnpm e2e      # Playwright in Chrome, WebKit and a phone, against the production
 pnpm demo     # record the GIF above again (needs ffmpeg)
 ```
 
+### On a game portal
+
+A game portal such as CrazyGames takes the game as a zip of static files. `pnpm build:portal`
+builds it with relative paths into `dist/portal`; zip that folder's contents, so that `index.html`
+is at the root of the archive:
+
+```sh
+pnpm build:portal
+cd dist/portal && zip -r ../portal.zip .                                         # macOS, Linux
+Compress-Archive -Path dist/portal/* -DestinationPath dist/portal.zip            # Windows
+```
+
+Inside another site's frame the game leaves out Share and the offline worker
+([ADR-0010](docs/adr/0010-game-portal-frame.md)).
+
 [CONTRIBUTING.md](CONTRIBUTING.md) has the branch and commit rules, and
 [docs/adr](docs/adr/README.md) the decisions behind the design.
 

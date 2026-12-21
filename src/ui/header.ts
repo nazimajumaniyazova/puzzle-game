@@ -63,6 +63,8 @@ export interface HeaderView {
   showTime(ms: number): void;
   /** Offers Peek only while the tiles show a picture, pressed while the picture is shown whole. */
   showPeek(available: boolean, on: boolean): void;
+  /** Offers Share puzzle, which a game portal's frame leaves out (ADR-0010). */
+  showShare(available: boolean): void;
   /** Shows the sound toggle's state. */
   showSound(state: SoundState): void;
   /** Shows a message in a polite live region, for example that progress cannot be saved. */
@@ -276,6 +278,9 @@ export function createHeader(actions: HeaderActions): HeaderView {
     },
     showTime(ms) {
       time.textContent = formatTime(ms);
+    },
+    showShare(available) {
+      share.hidden = !available;
     },
     showPeek(available, on) {
       peek.hidden = !available;
