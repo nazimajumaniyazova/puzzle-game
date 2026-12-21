@@ -131,3 +131,10 @@
     --board-side: min(48vw, 445px);
   }
 }
+
+/* A short, wide screen: the board's side follows the height, so the whole game fits (app.css). */
+@media (height <= 630px) and (width > 830px), (height <= 630px) and (aspect-ratio >= 4/3) {
+  :root {
+    --board-side: clamp(240px, 100dvh - 150px, min(48vw, 512px));
+  }
+}
